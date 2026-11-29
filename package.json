@@ -1,0 +1,12 @@
+{
+  "name": "gsm-cloud",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["console/api", "console/web"],
+  "scripts": {
+    "build": "npm run build -w console/web --if-present && npm run build -w console/api",
+    "test": "npm test -w console/api",
+    "typecheck": "npm run typecheck -w console/api"
+  },
+  "engines": { "node": ">=22" }
+}

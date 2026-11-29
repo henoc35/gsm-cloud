@@ -1,0 +1,98 @@
+import { mkdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
+import pg from 'pg';
+
+export interface Queryable {
+  query<T = any>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
+}
+
+export interface Db extends Queryable {
+  tx<T>(fn: (q: Queryable) => Promise<T>): Promise<T>;
+  close(): Promise<void>;
+}
+
+const here = dirname(fileURLToPath(import.meta.url));
+
+export function schemaSql(): string {
+  // schema.sql lives next to this file in src/, and is copied next to dist/db by the build script.
+  for (const p of [join(here, 'schema.sql'), join(here, '../../src/db/schema.sql')]) {
+    try { return readFileSync(p, 'utf8'); } catch { /* try next */ }
+  }
+  throw new Error('schema.sql not found');
+}
+
+/** PostgreSQL in production; embedded PGlite (in-memory or on-disk) for development and tests. */
+export async function openDb(url: string): Promise<Db> {
+  if (url.startsWith('pglite:')) {
+    // Loaded only in dev/tests: production with PostgreSQL never pays for the embedded engine.
+    const { PGlite } = await import('@electric-sql/pglite');
+    const path = url.slice('pglite:'.length);
+    if (path !== 'memory') mkdirSync(resolve(path), { recursive: true });
+    const lite = new PGlite(path === 'memory' ? undefined : path);
+    await lite.waitReady;
+    let chain: Promise<unknown> = Promise.resolve();
+    // PGlite is single-connection: serialize transactions so they never interleave.
+    const serialize = <T>(fn: () => Promise<T>) => {
+      const run = chain.then(fn, fn);
+      chain = run.catch(() => undefined);
+      return run;
+    };
+    return {
+      query: (sql, params) => lite.query(sql, params as any[]) as any,
+      tx: (fn) => serialize(() => lite.transaction((t) => fn({ query: (s, p) => t.query(s, p as any[]) as any }))),
+      close: () => lite.close(),
+    };
+  }
+  // Small pool: each PostgreSQL connection is a server process with its own memory.
+  const pool = new pg.Pool({ connectionString: url, max: Number(process.env.DB_POOL_MAX ?? 4), idleTimeoutMillis: 10_000, application_name: 'gsm-console' } as pg.PoolConfig);
+  return {
+    query: (sql, params) => pool.query(sql, params as any[]) as any,
+    async tx(fn) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const r = await fn({ query: (s, p) => c.query(s, p as any[]) as any });
+        await c.query('COMMIT');
+        return r;
+      } catch (e) {
+        await c.query('ROLLBACK');
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
+    close: () => pool.end(),
+  };
+}
+
+/**
+ * Schema version of this build. Bump it whenever schema.sql changes. Migrations are idempotent and only add
+ * (CREATE … IF NOT EXISTS, ADD COLUMN IF NOT EXISTS), so any older database is brought forward on start.
+ */
+export const SCHEMA_VERSION = 1;
+export const APP_VERSION = process.env.CONSOLE_VERSION ?? '0.1.0';
+
+export class DowngradeError extends Error {}
+
+export async function migrate(db: Db): Promise<{ from: number | null; to: number }> {
+  await db.query(`CREATE TABLE IF NOT EXISTS console_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  const row = (await db.query(`SELECT value FROM console_meta WHERE key='schema_version'`)).rows[0];
+  const from = row ? Number(row.value) : null;
+  if (from !== null && from > SCHEMA_VERSION && process.env.CONSOLE_ALLOW_DOWNGRADE !== '1') {
+    throw new DowngradeError(`Les données ont été créées par une version plus récente de la console (schéma ${from}) que celle-ci (schéma ${SCHEMA_VERSION}).`);
+  }
+  const sql = schemaSql()
+    .split('\n')
+    .filter((l) => !l.trim().startsWith('--'))
+    .join('\n');
+  // One statement per query() call keeps both drivers on the same path.
+  for (const stmt of sql.split(/;\s*\n/).map((s) => s.trim()).filter(Boolean)) {
+    await db.query(stmt);
+  }
+  const to = Math.max(from ?? 0, SCHEMA_VERSION);
+  for (const [k, v] of [['schema_version', String(to)], ['app_version', APP_VERSION]]) {
+    await db.query(`INSERT INTO console_meta (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [k, v]);
+  }
+  return { from, to };
+}
