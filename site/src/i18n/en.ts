@@ -10,8 +10,8 @@ const en: Dict = {
 
   meta: {
     home: {
-      title: `${n} — Shared hosting on top of Coolify`,
-      description: `${n} turns your Coolify servers into shared hosting: sites and environments, PHP, Node, Python, Go, Java, WordPress, security, encrypted backups, e-mail and DNS. Light, fast, open source.`,
+      title: `${n} — Lightweight, standalone shared-hosting panel`,
+      description: `${n} turns your servers into shared hosting: sites and environments, PHP, Node, Python, Go, Java, WordPress, security, encrypted backups, e-mail and DNS. Light, fast, open source.`,
     },
     features: {
       title: `Features — ${n}`,
@@ -23,7 +23,7 @@ const en: Dict = {
     },
     selfHosted: {
       title: `Install ${n} on your server — self-hosted edition`,
-      description: `Install ${n} for free on your own server, next to Coolify, with a single script. Debian or Ubuntu, Docker.`,
+      description: `Install ${n} for free on your own server with a single script. Debian or Ubuntu, Docker.`,
     },
     security: {
       title: `Security — ${n}`,
@@ -73,7 +73,7 @@ const en: Dict = {
   },
 
   footer: {
-    tagline: 'The lightweight shared-hosting control panel, on top of Coolify.',
+    tagline: 'The lightweight, standalone shared-hosting control panel.',
     product: 'Product',
     resources: 'Resources',
     legal: 'Information',
@@ -85,10 +85,10 @@ const en: Dict = {
   },
 
   home: {
-    eyebrow: 'Shared hosting · on top of Coolify',
+    eyebrow: 'Shared hosting · standalone and light',
     title: 'Your servers become',
     titleAccent: 'a complete hosting platform.',
-    lead: `${n} adds to Coolify everything a host expects from a shared-hosting panel: customers and plans, sites and environments, WordPress, security, backups, e-mail and DNS. Without ever slowing down hosted sites.`,
+    lead: `${n} gives your servers everything a host expects from a shared-hosting panel: customers and plans, sites and environments, WordPress, security, backups, e-mail and DNS. Without ever slowing down hosted sites.`,
     heroNote: `Self-hosted free · Cloud from $${p.basePrice} / month`,
     illustrationTitle: 'Several servers managed from one panel',
     illustrationDesc: `Diagram: three servers, each running its sites, connected to the ${n} panel.`,
@@ -135,8 +135,8 @@ const en: Dict = {
       },
       {
         id: 'isolation',
-        title: 'Next to Coolify, never in its way',
-        text: 'Strict isolation from existing Coolify apps. Several servers in a single panel.',
+        title: 'Standalone, and Coolify-friendly',
+        text: 'Runs on its own on any Docker server, or next to Coolify without touching its apps. Several servers in a single panel.',
       },
     ],
 
@@ -155,7 +155,7 @@ const en: Dict = {
       badge: 'Free and open source',
       price: 'Free',
       priceNote: 'Forever',
-      description: `Install ${n} on your own server, next to Coolify, with a single script.`,
+      description: `Install ${n} on your own server with a single script.`,
       points: [
         'Every panel feature',
         'Public source code',
@@ -194,7 +194,7 @@ const en: Dict = {
 
   features: {
     title: 'Features',
-    lead: 'Everything you need to host dozens of sites on your servers, without leaving Coolify and without weighing your machines down.',
+    lead: 'Everything you need to host dozens of sites on your servers, without weighing your machines down.',
     groups: [
       {
         id: 'sites',
@@ -331,7 +331,7 @@ const en: Dict = {
         intro: 'Several servers, one interface, and everything to automate.',
         items: [
           'Several servers in a single panel',
-          'Strict isolation from existing Coolify apps',
+          'Strict isolation of every site',
           'MCP server to drive the panel from AI agents',
           'API tokens and signed webhooks',
           'History exports',
@@ -377,7 +377,7 @@ const en: Dict = {
 
   selfHosted: {
     title: 'Self-hosted, free and open source',
-    lead: `Install ${n} on your own server, next to Coolify, with a single script. The panel stays under 250 MB of RAM.`,
+    lead: `Install ${n} on your own server with a single script. The panel stays under 250 MB of RAM.`,
     commandLabel: 'Install command',
     commandWarning: 'Provisional command, to be finalised: the install script URL is not published yet.',
     copy: 'Copy',
@@ -386,7 +386,7 @@ const en: Dict = {
     requirements: [
       { title: 'Debian or Ubuntu', text: 'Main target, tested. The Red Hat family is supported, less battle-tested.' },
       { title: 'Docker', text: 'The installer can install it for you.' },
-      { title: 'Coolify (optional)', text: `${n} runs next to Coolify without touching existing apps.` },
+      { title: 'Coolify (optional)', text: `${n} does not need Coolify. If it is already installed, ${n} runs next to it without touching its apps.` },
     ],
     stepsTitle: 'In three steps',
     steps: [
@@ -407,7 +407,7 @@ const en: Dict = {
       {
         id: 'isolation',
         title: 'Isolation',
-        text: 'Each environment runs in its own containers. Existing Coolify apps stay strictly isolated and are never touched.',
+        text: 'Each environment runs in its own containers. Other apps on the server, including Coolify, are never touched.',
       },
       {
         id: 'reversible',

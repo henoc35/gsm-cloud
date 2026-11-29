@@ -12,8 +12,8 @@ const fr = {
 
   meta: {
     home: {
-      title: `${n} — Hébergement mutualisé au-dessus de Coolify`,
-      description: `${n} transforme vos serveurs Coolify en hébergement mutualisé : sites et environnements, PHP, Node, Python, Go, Java, WordPress, sécurité, sauvegardes chiffrées, e-mail et DNS. Léger, rapide, libre.`,
+      title: `${n} — Panneau d'hébergement mutualisé léger et autonome`,
+      description: `${n} transforme vos serveurs en hébergement mutualisé : sites et environnements, PHP, Node, Python, Go, Java, WordPress, sécurité, sauvegardes chiffrées, e-mail et DNS. Léger, rapide, libre.`,
     },
     features: {
       title: `Fonctionnalités — ${n}`,
@@ -25,7 +25,7 @@ const fr = {
     },
     selfHosted: {
       title: `Installer ${n} sur votre serveur — édition auto-hébergée`,
-      description: `Installez ${n} gratuitement sur votre propre serveur, à côté de Coolify, avec un seul script. Debian ou Ubuntu, Docker.`,
+      description: `Installez ${n} gratuitement sur votre propre serveur, avec un seul script. Debian ou Ubuntu, Docker.`,
     },
     security: {
       title: `Sécurité — ${n}`,
@@ -75,7 +75,7 @@ const fr = {
   },
 
   footer: {
-    tagline: `Le panneau d'hébergement mutualisé léger, au-dessus de Coolify.`,
+    tagline: `Le panneau d'hébergement mutualisé léger et autonome.`,
     product: 'Produit',
     resources: 'Ressources',
     legal: 'Informations',
@@ -87,10 +87,10 @@ const fr = {
   },
 
   home: {
-    eyebrow: 'Hébergement mutualisé · au-dessus de Coolify',
+    eyebrow: 'Hébergement mutualisé · autonome et léger',
     title: 'Vos serveurs deviennent',
     titleAccent: 'un hébergement complet.',
-    lead: `${n} ajoute à Coolify tout ce qu'un hébergeur attend d'un panneau mutualisé : clients et forfaits, sites et environnements, WordPress, sécurité, sauvegardes, e-mail et DNS. Sans jamais ralentir les sites hébergés.`,
+    lead: `${n} apporte à vos serveurs tout ce qu'un hébergeur attend d'un panneau mutualisé : clients et forfaits, sites et environnements, WordPress, sécurité, sauvegardes, e-mail et DNS. Sans jamais ralentir les sites hébergés.`,
     heroNote: `Auto-hébergé gratuit · Cloud dès ${base} / mois`,
     illustrationTitle: 'Plusieurs serveurs pilotés par un seul panneau',
     illustrationDesc: `Schéma : trois serveurs, chacun avec ses sites, reliés au panneau ${n}.`,
@@ -137,8 +137,8 @@ const fr = {
       },
       {
         id: 'isolation',
-        title: 'À côté de Coolify, sans le gêner',
-        text: 'Isolation stricte des applications Coolify existantes. Plusieurs serveurs dans un seul panneau.',
+        title: 'Autonome, et compatible avec Coolify',
+        text: 'Fonctionne seul sur tout serveur Docker, ou à côté de Coolify sans toucher à ses applications. Plusieurs serveurs dans un seul panneau.',
       },
     ],
 
@@ -157,7 +157,7 @@ const fr = {
       badge: 'Libre et open source',
       price: 'Gratuit',
       priceNote: 'Pour toujours',
-      description: `Installez ${n} sur votre propre serveur, à côté de Coolify, avec un seul script.`,
+      description: `Installez ${n} sur votre propre serveur, avec un seul script.`,
       points: [
         'Toutes les fonctionnalités du panneau',
         'Code source public',
@@ -196,7 +196,7 @@ const fr = {
 
   features: {
     title: 'Fonctionnalités',
-    lead: `Tout ce qu'il faut pour héberger des dizaines de sites sur vos serveurs, sans quitter Coolify et sans alourdir vos machines.`,
+    lead: `Tout ce qu'il faut pour héberger des dizaines de sites sur vos serveurs, sans alourdir vos machines.`,
     groups: [
       {
         id: 'sites',
@@ -333,7 +333,7 @@ const fr = {
         intro: 'Plusieurs serveurs, une seule interface, et de quoi automatiser.',
         items: [
           'Plusieurs serveurs dans un seul panneau',
-          'Isolation stricte des applications Coolify existantes',
+          'Isolation stricte de chaque site',
           'Serveur MCP pour piloter le panneau depuis des agents IA',
           'Jetons d’API et webhooks signés',
           'Exports de l’historique',
@@ -379,7 +379,7 @@ const fr = {
 
   selfHosted: {
     title: 'Auto-hébergé, libre et gratuit',
-    lead: `Installez ${n} sur votre propre serveur, à côté de Coolify, avec un seul script. Le panneau reste sous 250 Mo de mémoire.`,
+    lead: `Installez ${n} sur votre propre serveur, avec un seul script. Le panneau reste sous 250 Mo de mémoire.`,
     commandLabel: 'Commande d’installation',
     commandWarning: 'Commande provisoire, à finaliser : l’adresse du script d’installation n’est pas encore publiée.',
     copy: 'Copier',
@@ -388,7 +388,7 @@ const fr = {
     requirements: [
       { title: 'Debian ou Ubuntu', text: 'Cible principale, testée. La famille Red Hat est prise en charge, moins éprouvée.' },
       { title: 'Docker', text: 'L’installeur peut l’installer pour vous.' },
-      { title: 'Coolify (facultatif)', text: `${n} fonctionne à côté de Coolify sans toucher aux applications existantes.` },
+      { title: 'Coolify (facultatif)', text: `${n} n'a pas besoin de Coolify. S'il est déjà installé, ${n} s'installe à côté sans toucher à ses applications.` },
     ],
     stepsTitle: 'En trois étapes',
     steps: [
@@ -409,7 +409,7 @@ const fr = {
       {
         id: 'isolation',
         title: 'Isolation',
-        text: 'Chaque environnement tourne dans ses propres conteneurs. Les applications Coolify existantes restent strictement isolées et ne sont jamais touchées.',
+        text: 'Chaque environnement tourne dans ses propres conteneurs. Les autres applications du serveur, Coolify compris, ne sont jamais touchées.',
       },
       {
         id: 'reversible',
