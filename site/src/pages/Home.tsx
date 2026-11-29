@@ -87,6 +87,13 @@ export function Home() {
             <EditionCards />
           </div>
           <p className="mt-4 text-xs text-stone-500">{t.common.taxNote}</p>
+          <p className="mt-8 flex flex-col gap-2 border-t border-stone-200 pt-6 text-sm text-stone-700 sm:flex-row sm:items-center sm:gap-3">
+            <span>{h.editionsProviders}</span>
+            <a href={pathFor('providers', lang)} className="inline-flex shrink-0 items-center gap-1 font-semibold text-brand-700 hover:text-brand-900">
+              {h.editionsProvidersLink}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </p>
         </div>
       </section>
 

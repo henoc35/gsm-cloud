@@ -21,7 +21,7 @@ const fr = {
     },
     pricing: {
       title: `Tarifs — ${n}`,
-      description: `${n} auto-hébergé : gratuit et open source. ${n} Cloud : ${base} par mois pour ${p.includedServers} serveurs, puis ${extraPrice} par serveur supplémentaire.`,
+      description: `${n} auto-hébergé : gratuit et open source. ${n} Cloud : ${base} par mois pour ${p.includedServers} serveurs, puis ${extraPrice} par serveur supplémentaire. Hébergeurs et registrars : sur devis.`,
     },
     selfHosted: {
       title: `Installer ${n} sur votre serveur — édition auto-hébergée`,
@@ -30,6 +30,10 @@ const fr = {
     security: {
       title: `Sécurité — ${n}`,
       description: `Les principes de sécurité de ${n} : isolation, moindre privilège, actions réversibles, vulnérabilités corrigées en un clic, quarantaine des fichiers malveillants.`,
+    },
+    providers: {
+      title: `${n} pour les hébergeurs et registrars — licence, marque blanche, multi-serveurs`,
+      description: `Installez ${n} sur votre propre infrastructure, sous licence et en marque blanche : revendeurs, API de provisionnement, module WHMCS, plusieurs serveurs dans un seul panneau. Sur devis.`,
     },
     legal: {
       title: `Mentions légales — ${n}`,
@@ -52,6 +56,7 @@ const fr = {
     pricing: 'Tarifs',
     selfHosted: 'Auto-hébergé',
     security: 'Sécurité',
+    providers: 'Hébergeurs',
     login: 'Connexion',
     signup: "S'inscrire",
     menu: 'Menu',
@@ -139,6 +144,8 @@ const fr = {
 
     editionsTitle: 'Deux éditions, le même panneau',
     editionsLead: 'Installez-le vous-même gratuitement, ou laissez-nous faire tourner le panneau pendant que vos serveurs restent les vôtres.',
+    editionsProviders: 'Hébergeur, registrar ou opérateur de nombreux serveurs ? Installez le panneau sur votre infrastructure, sous licence et à votre marque.',
+    editionsProvidersLink: 'Offre hébergeurs',
 
     ctaTitle: 'Vos sites méritent mieux qu’un panneau lourd.',
     ctaText: 'Commencez avec l’édition Cloud, ou installez la version libre sur votre serveur en quelques minutes.',
@@ -170,6 +177,20 @@ const fr = {
         'Vos sites tournent sur vos serveurs',
         'Exports disponibles à tout moment',
       ],
+    },
+    providers: {
+      name: 'Hébergeurs',
+      badge: 'Hébergeurs et registrars',
+      price: 'Sur devis',
+      priceNote: 'Licence pour votre infrastructure',
+      description: `${n} installé sur vos propres serveurs, à votre marque, pour vendre l’hébergement à vos clients.`,
+      points: [
+        'Installé sur votre infrastructure, sous licence',
+        'Marque blanche, revendeurs et sous-comptes',
+        'API de provisionnement et module WHMCS',
+        'Support prioritaire',
+      ],
+      cta: 'Découvrir l’offre',
     },
   },
 
@@ -430,6 +451,130 @@ const fr = {
     reportText: 'Vous avez trouvé une faille ? Écrivez-nous avant toute divulgation publique :',
   },
 
+  providers: {
+    kicker: 'Hébergeurs · registrars · opérateurs multi-serveurs',
+    title: `${n} sur votre infrastructure, à votre marque.`,
+    lead: `Pour les hébergeurs, les registrars et les opérateurs de nombreux serveurs : installez ${n} sur vos propres machines sous licence, vendez l’hébergement sous votre nom et pilotez tout votre parc depuis un seul panneau.`,
+    ctaContact: 'Nous contacter',
+    ctaFeatures: 'Voir les fonctionnalités',
+    statusAvailable: 'Disponible',
+    statusComing: 'En préparation',
+
+    includedTitle: 'Ce que comprend l’offre',
+    includedLead: 'Le même panneau que les autres éditions, avec ce qu’il faut pour l’exploiter à grande échelle.',
+    included: [
+      {
+        id: 'license',
+        title: 'Sur votre infrastructure, sous licence',
+        text: `${n} tourne sur vos serveurs, dans vos centres de données. Vos données et celles de vos clients ne passent pas par nous. Conditions de licence sur devis, selon votre parc.`,
+      },
+      {
+        id: 'whitelabel',
+        title: 'Marque blanche',
+        text: 'Votre nom, votre logo, votre couleur, le contact de votre support et l’adresse de votre panneau, sur l’interface, la page de connexion et les e-mails.',
+      },
+      {
+        id: 'resellers',
+        title: 'Revendeurs et sous-comptes',
+        text: 'Vos revendeurs ont leurs propres clients, forfaits, quotas et leur propre marque. Droits par site pour chaque utilisateur d’un compte.',
+      },
+      {
+        id: 'provisioning',
+        title: 'API de provisionnement et module WHMCS',
+        text: 'Commande payée, compte créé ; impayé, compte suspendu ; résiliation, changement d’offre, relevé d’usage et connexion directe au panneau. Module serveur WHMCS fourni ; la même API sert à d’autres logiciels de facturation.',
+      },
+      {
+        id: 'servers',
+        title: 'Plusieurs serveurs, un seul panneau',
+        text: 'Tous vos serveurs dans la même interface, avec leur charge, leur mémoire, leur disque et leurs mises à jour système.',
+      },
+      {
+        id: 'isolated',
+        title: 'Mode isolé : un conteneur par site',
+        text: 'Chaque environnement de chaque site tourne dans ses propres conteneurs, avec les limites de son forfait. Un site arrêté ou en veille ne consomme rien.',
+      },
+      {
+        id: 'updates',
+        title: 'Mises à jour réversibles',
+        text: 'Chaque mise à jour du panneau est précédée d’une sauvegarde, avec retour automatique si la nouvelle version ne démarre pas.',
+      },
+      {
+        id: 'support',
+        title: 'Support prioritaire',
+        text: 'Un contact direct avec l’équipe qui développe le panneau, pour l’installation, la mise en production et la suite.',
+      },
+    ],
+
+    comingTitle: 'En préparation',
+    comingLead: 'Ces fonctions ne sont pas encore disponibles. Si l’une d’elles est déterminante pour vous, dites-le-nous dans le formulaire : vos besoins orientent l’ordre de développement.',
+    coming: [
+      {
+        id: 'density',
+        title: 'Mode mutualisé haute densité',
+        text: 'Beaucoup plus de petits sites par serveur, en partageant les processus entre comptes, à côté du mode isolé.',
+      },
+      {
+        id: 'storage',
+        title: 'Stockage répliqué et distribué',
+        text: 'Les fichiers et les bases des sites répliqués entre plusieurs serveurs, pour ne plus dépendre d’un seul disque.',
+      },
+      {
+        id: 'regions',
+        title: 'Multi-région',
+        text: 'Des serveurs répartis dans plusieurs régions, pilotés depuis le même panneau, avec le choix de la région par client ou par site.',
+      },
+      {
+        id: 'signed',
+        title: 'Mises à jour signées sur tout le parc',
+        text: 'Des versions signées, vérifiées avant installation, que vous déployez vous-même sur tous vos serveurs, au rythme que vous choisissez.',
+      },
+    ],
+
+    stepsTitle: 'Comment ça se passe',
+    steps: [
+      { title: 'Vous nous écrivez', text: 'Votre parc, vos volumes, vos outils de facturation et ce que vous attendez du panneau.' },
+      { title: 'Nous étudions votre cas', text: 'Ce qui est disponible aujourd’hui, ce qui manque, et un essai sur vos serveurs si c’est utile.' },
+      { title: 'Proposition de licence', text: 'Un devis adapté à votre infrastructure et au support dont vous avez besoin.' },
+    ],
+
+    form: {
+      title: 'Parlons de votre infrastructure',
+      lead: 'Quelques informations pour préparer notre réponse. Les champs marqués d’un astérisque sont obligatoires.',
+      required: 'obligatoire',
+      optional: 'facultatif',
+      company: 'Société',
+      name: 'Nom et prénom',
+      email: 'Adresse e-mail professionnelle',
+      country: 'Pays',
+      servers: 'Nombre de serveurs',
+      sites: 'Nombre de sites hébergés',
+      choose: 'Choisir…',
+      serverRanges: ['1 à 10', '11 à 50', '51 à 200', '201 à 1 000', 'Plus de 1 000'],
+      siteRanges: ['Moins de 1 000', '1 000 à 10 000', '10 000 à 100 000', 'Plus de 100 000', 'Je ne sais pas encore'],
+      message: 'Votre projet',
+      messageHint: 'Par exemple : outils de facturation, technologies hébergées, régions, délais.',
+      honeypot: 'Ne remplissez pas ce champ',
+      consentBefore: `J’accepte que ${n} utilise ces informations pour répondre à ma demande. Voir la `,
+      consentLink: 'politique de confidentialité',
+      consentAfter: '.',
+      submit: 'Envoyer la demande',
+      submitMail: 'Préparer l’e-mail',
+      sending: 'Envoi en cours…',
+      mailNote: 'L’envoi ouvre votre logiciel de messagerie avec un message prérempli, à envoyer à',
+      directNote: 'Vous pouvez aussi écrire directement à',
+      errors: {
+        required: 'Ce champ est obligatoire.',
+        email: 'Saisissez une adresse e-mail valide, par exemple nom@societe.com.',
+        consent: 'Cochez cette case pour que nous puissions vous répondre.',
+        summary: 'Le formulaire contient des erreurs. Corrigez les champs signalés.',
+      },
+      success: 'Merci, votre demande est envoyée. Nous vous répondrons par e-mail.',
+      mailOpened: 'Votre logiciel de messagerie devrait s’ouvrir avec le message prérempli. S’il ne s’ouvre pas, écrivez-nous à',
+      failure: 'L’envoi n’a pas abouti. Réessayez, ou écrivez-nous à',
+      mailSubject: `Offre hébergeurs ${n}`,
+    },
+  },
+
   legal: {
     title: 'Mentions légales',
     notice: 'Page à compléter. Le texte définitif des mentions légales doit être rédigé et validé par l’éditeur du site avant la mise en ligne.',
@@ -446,6 +591,7 @@ const fr = {
       'Sous-traitants et transferts',
       'Vos droits',
       'Cookies',
+      'Formulaire de contact (offre hébergeurs)',
     ],
     siteNote: 'Ce site vitrine ne dépose aucun cookie et ne charge aucun script tiers.',
   },

@@ -22,6 +22,7 @@ export function Footer() {
             <li><a className={a} href={pathFor('pricing', lang)}>{t.nav.pricing}</a></li>
             <li><a className={a} href={pathFor('selfHosted', lang)}>{t.nav.selfHosted}</a></li>
             <li><a className={a} href={pathFor('security', lang)}>{t.nav.security}</a></li>
+            <li><a className={a} href={pathFor('providers', lang)}>{t.nav.providers}</a></li>
           </ul>
         </div>
         <div>

@@ -4,7 +4,7 @@ Site public de GSM (panneau d'hébergement mutualisé au-dessus de Coolify) : pr
 
 - React 19 + Vite 6 + TypeScript + Tailwind CSS 4, icônes lucide-react.
 - **100 % statique** : chaque page est prérendue en HTML au build. Aucun appel réseau côté navigateur, aucun cookie, aucun script tiers, police système.
-- **Îlots interactifs** : seuls la calculatrice de prix (Tarifs) et le bouton « Copier » (Auto-hébergé) sont hydratés par React. Les autres pages ne chargent qu'un script de 0,75 Ko (gzip).
+- **Îlots interactifs** : seuls la calculatrice de prix (Tarifs) et le bouton « Copier » (Auto-hébergé) sont hydratés par React. La page Hébergeurs charge en plus un petit script sans React pour son formulaire (1,3 Ko gzip). Les autres pages ne chargent qu'un script de 0,8 Ko (gzip).
 - Français par défaut (`/…`), anglais sous `/en/…`.
 
 ## Prérequis
@@ -31,8 +31,8 @@ Le build produit `dist/` :
 
 ```
 dist/
-  index.html, fonctionnalites/, tarifs/, auto-heberge/, securite/, mentions-legales/, confidentialite/
-  en/ (index.html, features/, pricing/, self-hosted/, security/, legal-notice/, privacy/, 404.html)
+  index.html, fonctionnalites/, tarifs/, auto-heberge/, securite/, hebergeurs/, mentions-legales/, confidentialite/
+  en/ (index.html, features/, pricing/, self-hosted/, security/, hosting-providers/, legal-notice/, privacy/, 404.html)
   404.html, sitemap.xml, robots.txt, favicon.svg, og-image.png
   assets/ (CSS et JS avec empreinte dans le nom : cache long possible)
 ```
@@ -50,6 +50,7 @@ Tout est centralisé dans **`src/config.ts`** :
 | `appUrl` | adresse du panneau Cloud (`/login`, `/signup`) |
 | `repoUrl` | dépôt de l'édition auto-hébergée |
 | `contactEmail` | adresse de contact et de signalement de vulnérabilités (**à remplacer**) |
+| `contactEndpoint` | URL qui reçoit en POST le formulaire de la page Hébergeurs (vide par défaut : le formulaire prépare un e-mail `mailto:` vers `contactEmail`). Le service doit accepter `application/x-www-form-urlencoded`, autoriser l'origine du site (CORS) et ignorer les envois dont le champ piège `website` est rempli |
 | `pricing` | prix de base, serveurs inclus, prix par serveur supplémentaire (USD, hors taxes) |
 
 Puis relancer `npm run build`.
@@ -104,7 +105,8 @@ src/
   i18n/                fr.ts, en.ts, context.tsx, format.ts
   components/          en-tête, pied de page, illustration SVG, cartes des éditions, îlots
   islands/             registre et hydratation des îlots interactifs
-  pages/               Accueil, Fonctionnalités, Tarifs, Auto-hébergé, Sécurité, pages légales, 404
+  pages/               Accueil, Fonctionnalités, Tarifs, Auto-hébergé, Sécurité, Hébergeurs, pages légales, 404
+  contact-form.ts      validation et envoi du formulaire Hébergeurs (sans React, chargé sur cette page seulement)
   entry-client.ts      charge React uniquement si la page contient un îlot
   entry-server.tsx     rendu HTML utilisé au build
 scripts/prerender.mjs  génération des pages, sitemap.xml, robots.txt

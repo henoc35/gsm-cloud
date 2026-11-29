@@ -12,8 +12,15 @@ export const config = {
   appUrl: 'https://app.example.io',
   /** Dépôt de l'édition auto-hébergée (libre et open source). */
   repoUrl: 'https://github.com/henoc35/gsm-server',
-  /** Adresse de contact (À REMPLACER). */
+  /** Adresse de contact (À REMPLACER). Utilisée aussi par le formulaire « Hébergeurs » si contactEndpoint est vide. */
   contactEmail: 'contact@example.io',
+  /**
+   * Adresse (URL) qui reçoit en POST le formulaire de la page « Hébergeurs ».
+   * Vide : le formulaire ouvre le logiciel de messagerie du visiteur (lien mailto: vers contactEmail).
+   * Renseignée : envoi en application/x-www-form-urlencoded ; le serveur doit autoriser l'origine du site (CORS)
+   * et ignorer les envois dont le champ piège « website » est rempli.
+   */
+  contactEndpoint: '' as string,
   /** Tarifs de l'édition Cloud, en dollars US, hors taxes. */
   pricing: {
     currency: 'USD',

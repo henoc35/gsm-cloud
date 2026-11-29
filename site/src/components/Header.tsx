@@ -12,6 +12,7 @@ export function Header() {
     { id: 'pricing', label: t.nav.pricing },
     { id: 'selfHosted', label: t.nav.selfHosted },
     { id: 'security', label: t.nav.security },
+    { id: 'providers', label: t.nav.providers },
   ];
   const linkCls = (id: PageId) =>
     `rounded-md px-3 py-2 text-sm font-medium transition-colors ${

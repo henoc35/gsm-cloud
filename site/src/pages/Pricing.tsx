@@ -21,7 +21,7 @@ export function Pricing() {
     <>
       <PageHeader title={p.title} lead={p.lead} />
       <section className="container-page py-16">
-        <EditionCards />
+        <EditionCards withProviders />
         <p className="mt-4 text-xs text-stone-500">{t.common.taxNote}</p>
       </section>
       <section className="container-page grid gap-10 pb-20 lg:grid-cols-[1fr_1.4fr]">

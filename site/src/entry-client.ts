@@ -5,3 +5,8 @@ import './styles.css';
 if (document.querySelector('[data-island]')) {
   void import('./islands/hydrate').then((m) => m.hydrateIslands());
 }
+
+// Formulaire de contact de la page « Hébergeurs » : petit script sans React, chargé seulement sur cette page.
+if (document.querySelector('form[data-contact-form]')) {
+  void import('./contact-form').then((m) => m.initContactForms());
+}

@@ -7,6 +7,7 @@ export type PageId =
   | 'pricing'
   | 'selfHosted'
   | 'security'
+  | 'providers'
   | 'legal'
   | 'privacy'
   | 'notFound';
@@ -18,6 +19,7 @@ export const paths: Record<Exclude<PageId, 'notFound'>, Record<Lang, string>> = 
   pricing: { fr: '/tarifs/', en: '/en/pricing/' },
   selfHosted: { fr: '/auto-heberge/', en: '/en/self-hosted/' },
   security: { fr: '/securite/', en: '/en/security/' },
+  providers: { fr: '/hebergeurs/', en: '/en/hosting-providers/' },
   legal: { fr: '/mentions-legales/', en: '/en/legal-notice/' },
   privacy: { fr: '/confidentialite/', en: '/en/privacy/' },
 };
@@ -34,6 +36,7 @@ export const indexedPages: Exclude<PageId, 'notFound'>[] = [
   'pricing',
   'selfHosted',
   'security',
+  'providers',
   'legal',
   'privacy',
 ];

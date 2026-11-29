@@ -19,7 +19,7 @@ const en: Dict = {
     },
     pricing: {
       title: `Pricing — ${n}`,
-      description: `${n} self-hosted: free and open source. ${n} Cloud: $${p.basePrice}/month for ${p.includedServers} servers, then $${p.extraServerPrice}/month per extra server.`,
+      description: `${n} self-hosted: free and open source. ${n} Cloud: $${p.basePrice}/month for ${p.includedServers} servers, then $${p.extraServerPrice}/month per extra server. Hosting providers and registrars: on quote.`,
     },
     selfHosted: {
       title: `Install ${n} on your server — self-hosted edition`,
@@ -28,6 +28,10 @@ const en: Dict = {
     security: {
       title: `Security — ${n}`,
       description: `${n}'s security principles: isolation, least privilege, reversible actions, one-click vulnerability fixes, malware quarantine.`,
+    },
+    providers: {
+      title: `${n} for hosting providers and registrars — licence, white label, multi-server`,
+      description: `Install ${n} on your own infrastructure, under licence and white-labelled: resellers, provisioning API, WHMCS module, many servers in a single panel. On quote.`,
     },
     legal: {
       title: `Legal notice — ${n}`,
@@ -50,6 +54,7 @@ const en: Dict = {
     pricing: 'Pricing',
     selfHosted: 'Self-hosted',
     security: 'Security',
+    providers: 'Hosting providers',
     login: 'Log in',
     signup: 'Sign up',
     menu: 'Menu',
@@ -137,6 +142,8 @@ const en: Dict = {
 
     editionsTitle: 'Two editions, the same panel',
     editionsLead: 'Install it yourself for free, or let us run the panel while your servers stay yours.',
+    editionsProviders: 'Hosting provider, registrar or running many servers? Install the panel on your own infrastructure, under licence and under your brand.',
+    editionsProvidersLink: 'Offer for hosting providers',
 
     ctaTitle: 'Your sites deserve better than a heavy panel.',
     ctaText: 'Start with the Cloud edition, or install the open-source version on your server in minutes.',
@@ -168,6 +175,20 @@ const en: Dict = {
         'Your sites run on your servers',
         'Exports available at any time',
       ],
+    },
+    providers: {
+      name: 'Hosting providers',
+      badge: 'Hosts and registrars',
+      price: 'On quote',
+      priceNote: 'Licence for your infrastructure',
+      description: `${n} installed on your own servers, under your brand, to sell hosting to your customers.`,
+      points: [
+        'Installed on your infrastructure, under licence',
+        'White label, resellers and sub-accounts',
+        'Provisioning API and WHMCS module',
+        'Priority support',
+      ],
+      cta: 'Explore the offer',
     },
   },
 
@@ -428,6 +449,130 @@ const en: Dict = {
     reportText: 'Found a security issue? Write to us before any public disclosure:',
   },
 
+  providers: {
+    kicker: 'Hosting providers · registrars · multi-server operators',
+    title: `${n} on your infrastructure, under your brand.`,
+    lead: `For hosting providers, registrars and operators of many servers: install ${n} on your own machines under licence, sell hosting under your name and run your whole fleet from a single panel.`,
+    ctaContact: 'Contact us',
+    ctaFeatures: 'See the features',
+    statusAvailable: 'Available',
+    statusComing: 'Coming',
+
+    includedTitle: 'What the offer includes',
+    includedLead: 'The same panel as the other editions, with what you need to run it at scale.',
+    included: [
+      {
+        id: 'license',
+        title: 'On your infrastructure, under licence',
+        text: `${n} runs on your servers, in your data centres. Your data and your customers’ data do not go through us. Licence terms on quote, based on your fleet.`,
+      },
+      {
+        id: 'whitelabel',
+        title: 'White label',
+        text: 'Your name, logo, colour, support contact and panel address, on the interface, the login page and the e-mails.',
+      },
+      {
+        id: 'resellers',
+        title: 'Resellers and sub-accounts',
+        text: 'Your resellers get their own customers, plans, quotas and their own brand. Per-site permissions for every user of an account.',
+      },
+      {
+        id: 'provisioning',
+        title: 'Provisioning API and WHMCS module',
+        text: 'Order paid, account created; unpaid, account suspended; termination, plan changes, usage reports and single sign-on to the panel. WHMCS server module included; the same API serves other billing software.',
+      },
+      {
+        id: 'servers',
+        title: 'Many servers, one panel',
+        text: 'All your servers in the same interface, with their load, memory, disk and system updates.',
+      },
+      {
+        id: 'isolated',
+        title: 'Isolated mode: one container per site',
+        text: 'Each environment of each site runs in its own containers, within its plan’s limits. A stopped or sleeping site uses nothing.',
+      },
+      {
+        id: 'updates',
+        title: 'Reversible updates',
+        text: 'Every panel update is preceded by a backup, with automatic rollback if the new version does not start.',
+      },
+      {
+        id: 'support',
+        title: 'Priority support',
+        text: 'Direct contact with the team that builds the panel, for installation, go-live and beyond.',
+      },
+    ],
+
+    comingTitle: 'Coming',
+    comingLead: 'These features are not available yet. If one of them is decisive for you, tell us in the form: your needs shape the development order.',
+    coming: [
+      {
+        id: 'density',
+        title: 'High-density shared mode',
+        text: 'Many more small sites per server by sharing processes across accounts, alongside the isolated mode.',
+      },
+      {
+        id: 'storage',
+        title: 'Replicated and distributed storage',
+        text: 'Site files and databases replicated across several servers, so nothing depends on a single disk.',
+      },
+      {
+        id: 'regions',
+        title: 'Multi-region',
+        text: 'Servers spread across several regions, managed from the same panel, with the region chosen per customer or per site.',
+      },
+      {
+        id: 'signed',
+        title: 'Signed updates across the fleet',
+        text: 'Signed releases, verified before installation, that you roll out yourself to all your servers, at the pace you choose.',
+      },
+    ],
+
+    stepsTitle: 'How it works',
+    steps: [
+      { title: 'You write to us', text: 'Your fleet, your volumes, your billing tools and what you expect from the panel.' },
+      { title: 'We study your case', text: 'What is available today, what is missing, and a trial on your servers if useful.' },
+      { title: 'Licence proposal', text: 'A quote tailored to your infrastructure and the support you need.' },
+    ],
+
+    form: {
+      title: 'Let’s talk about your infrastructure',
+      lead: 'A few details to prepare our answer. Fields marked with an asterisk are required.',
+      required: 'required',
+      optional: 'optional',
+      company: 'Company',
+      name: 'Full name',
+      email: 'Work e-mail address',
+      country: 'Country',
+      servers: 'Number of servers',
+      sites: 'Number of hosted sites',
+      choose: 'Choose…',
+      serverRanges: ['1 to 10', '11 to 50', '51 to 200', '201 to 1,000', 'More than 1,000'],
+      siteRanges: ['Fewer than 1,000', '1,000 to 10,000', '10,000 to 100,000', 'More than 100,000', 'Not sure yet'],
+      message: 'Your project',
+      messageHint: 'For example: billing tools, hosted runtimes, regions, timeline.',
+      honeypot: 'Leave this field empty',
+      consentBefore: `I agree that ${n} may use this information to answer my request. See the `,
+      consentLink: 'privacy policy',
+      consentAfter: '.',
+      submit: 'Send request',
+      submitMail: 'Prepare the e-mail',
+      sending: 'Sending…',
+      mailNote: 'Sending opens your e-mail app with a pre-filled message, to be sent to',
+      directNote: 'You can also write directly to',
+      errors: {
+        required: 'This field is required.',
+        email: 'Enter a valid e-mail address, for example name@company.com.',
+        consent: 'Tick this box so that we can answer you.',
+        summary: 'The form contains errors. Please fix the highlighted fields.',
+      },
+      success: 'Thank you, your request has been sent. We will answer by e-mail.',
+      mailOpened: 'Your e-mail app should open with the pre-filled message. If it does not, write to us at',
+      failure: 'Sending failed. Try again, or write to us at',
+      mailSubject: `${n} hosting provider offer`,
+    },
+  },
+
   legal: {
     title: 'Legal notice',
     notice: 'To be completed. The final legal notice must be written and approved by the site publisher before going live.',
@@ -444,6 +589,7 @@ const en: Dict = {
       'Processors and transfers',
       'Your rights',
       'Cookies',
+      'Contact form (hosting provider offer)',
     ],
     siteNote: 'This showcase site sets no cookies and loads no third-party scripts.',
   },
