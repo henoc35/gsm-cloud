@@ -95,7 +95,7 @@ Plan = `{ id, code, name, base_cents, included_servers, extra_server_cents, curr
 Seed: `cloud-standard` = 1000 cents, 3 servers included, 199 cents per extra server, USD, monthly.
 Amount of a period = `base_cents + max(0, servers - included_servers) × extra_server_cents`.
 
-Subscription = `{ id, customer_id, customer: {id, email, name}, plan: Plan, status: "trialing"|"active"|"past_due"|"canceled",
+Subscription = `{ id, customer_id, customer: {id, email, name, company}, plan: Plan, status: "trialing"|"active"|"past_due"|"canceled",
 servers_billed, amount_cents, currency, current_period_start, current_period_end, cancel_at_period_end, canceled_at,
 provider: "polar"|"paddle"|"paystack"|"cinetpay"|"manual" ("fake" in development), provider_ref }`
 
@@ -110,10 +110,10 @@ provider: "polar"|"paddle"|"paystack"|"cinetpay"|"manual" ("fake" in development
 | POST | /api/subscriptions/:id/resume | → Subscription (undoes a scheduled cancellation; a canceled subscription whose period ended restarts now with an invoice) |
 
 ## Billing
-Invoice = `{ id, number, customer: {id, email, name}, subscription_id, status: "draft"|"open"|"paid"|"void"|"uncollectible",
+Invoice = `{ id, number, customer: {id, email, name, company}, subscription_id, status: "draft"|"open"|"paid"|"void"|"uncollectible",
 total_cents, currency, issued_at, due_at, paid_at, period_start, period_end, attempts, next_attempt_at,
 lines: [{label, quantity, unit_cents, total_cents}], pdf_url }` — number `<prefix>-<year>-<00001>`.
-Payment = `{ id, customer: {id, email, name}, invoice_id, amount_cents, refunded_cents, currency, provider, provider_ref,
+Payment = `{ id, customer: {id, email, name, company}, invoice_id, amount_cents, refunded_cents, currency, provider, provider_ref,
 method: "card"|"mobile_money"|"bank"|"manual", status: "succeeded"|"failed"|"refunded"|"pending", created_at, failure_reason }`
 (`refunded` = fully refunded; partial refunds keep `succeeded` with `refunded_cents` > 0)
 
@@ -133,9 +133,9 @@ active servers, credits applied; collection at issue then on `dunning.retry_days
 read-only `dunning.suspend_after_days` days after the due date; payment lifts it.
 
 ## Servers & panels (customers' managed panels)
-Server = `{ id, customer: {id, email, name}, panel_id, name, ip, region, status: "online"|"offline"|"provisioning"|"error",
+Server = `{ id, customer: {id, email, name, company}, panel_id, name, ip, region, status: "online"|"offline"|"provisioning"|"error",
 agent_version, panel_version, sites_count, cpu_pct, mem_pct, disk_pct, last_seen_at, removed_at }`
-Panel = `{ id, customer: {id, email, name}, url, version, target_version, status: "provisioning"|"running"|"upgrading"|"restarting"|"offline"|"error",
+Panel = `{ id, customer: {id, email, name, company}, url, version, target_version, status: "provisioning"|"running"|"upgrading"|"restarting"|"offline"|"error",
 region, read_only, last_seen_at, created_at, servers_count, token_set }`
 
 | Method | Path | |

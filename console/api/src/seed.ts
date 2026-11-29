@@ -64,6 +64,9 @@ export async function seedDemo(db: Db, now = new Date()) {
   await db.query(`INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, currency, interval, edition)
     VALUES ('cloud-standard-xof', 'Cloud Standard (F CFA)', 600000, 3, 120000, 'XOF', 'month', 'cloud') ON CONFLICT (code) DO NOTHING`);
   const xof = (await db.query(`SELECT * FROM plans WHERE code='cloud-standard-xof'`)).rows[0];
+  // Second USD plan, so that a change of plan can be shown with real figures in demos.
+  await db.query(`INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, currency, interval, edition)
+    VALUES ('cloud-pro-demo', 'Cloud Pro (démo)', 2900, 10, 149, 'USD', 'month', 'cloud') ON CONFLICT (code) DO NOTHING`);
 
   for (const [i, d] of DEMO.entries()) {
     await db.tx(async (q) => {

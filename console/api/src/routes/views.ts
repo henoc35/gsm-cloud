@@ -1,7 +1,7 @@
 /** SQL and shapes of the objects returned by the API (see CONTRACT.md). */
 import type { Queryable } from '../db/index.js';
 
-export const customerRef = (r: any, prefix = 'c_') => ({ id: r[`${prefix}id`], email: r[`${prefix}email`], name: r[`${prefix}name`] });
+export const customerRef = (r: any, prefix = 'c_') => ({ id: r[`${prefix}id`], email: r[`${prefix}email`], name: r[`${prefix}name`], company: r[`${prefix}company`] ?? null });
 
 // ---------------------------------------------------------------- customers
 export const CUSTOMER_SQL = `
@@ -28,7 +28,7 @@ export const planView = (p: any) => ({
 });
 
 export const SUBSCRIPTION_SQL = `
-  SELECT s.*, row_to_json(p.*) AS plan_json, c.id AS c_id, c.email AS c_email, c.name AS c_name
+  SELECT s.*, row_to_json(p.*) AS plan_json, c.id AS c_id, c.email AS c_email, c.name AS c_name, c.company AS c_company
   FROM subscriptions s JOIN plans p ON p.id=s.plan_id JOIN customers c ON c.id=s.customer_id`;
 
 export const subscriptionView = (s: any) => ({
@@ -39,7 +39,7 @@ export const subscriptionView = (s: any) => ({
 
 // ---------------------------------------------------------------- invoices and payments
 export const INVOICE_SQL = `
-  SELECT i.*, c.id AS c_id, c.email AS c_email, c.name AS c_name,
+  SELECT i.*, c.id AS c_id, c.email AS c_email, c.name AS c_name, c.company AS c_company,
     COALESCE((SELECT json_agg(json_build_object('label', l.label, 'quantity', l.quantity, 'unit_cents', l.unit_cents, 'total_cents', l.total_cents) ORDER BY l.position)
       FROM invoice_lines l WHERE l.invoice_id=i.id), '[]'::json) AS lines
   FROM invoices i JOIN customers c ON c.id=i.customer_id`;
@@ -50,7 +50,7 @@ export const invoiceView = (i: any) => ({
   lines: typeof i.lines === 'string' ? JSON.parse(i.lines) : i.lines, pdf_url: `/api/invoices/${i.id}/pdf`, is_demo: i.is_demo,
 });
 
-export const PAYMENT_SQL = `SELECT p.*, c.id AS c_id, c.email AS c_email, c.name AS c_name FROM payments p JOIN customers c ON c.id=p.customer_id`;
+export const PAYMENT_SQL = `SELECT p.*, c.id AS c_id, c.email AS c_email, c.name AS c_name, c.company AS c_company FROM payments p JOIN customers c ON c.id=p.customer_id`;
 
 export const paymentView = (p: any) => ({
   id: p.id, customer: customerRef(p), invoice_id: p.invoice_id, amount_cents: p.amount_cents, refunded_cents: p.refunded_cents, currency: p.currency,
@@ -58,14 +58,14 @@ export const paymentView = (p: any) => ({
 });
 
 // ---------------------------------------------------------------- servers and panels
-export const SERVER_SQL = `SELECT s.*, c.id AS c_id, c.email AS c_email, c.name AS c_name FROM servers s JOIN customers c ON c.id=s.customer_id`;
+export const SERVER_SQL = `SELECT s.*, c.id AS c_id, c.email AS c_email, c.name AS c_name, c.company AS c_company FROM servers s JOIN customers c ON c.id=s.customer_id`;
 export const serverView = (s: any) => ({
   id: s.id, customer: customerRef(s), panel_id: s.panel_id, name: s.name, ip: s.ip, region: s.region, status: s.status, agent_version: s.agent_version,
   panel_version: s.panel_version, sites_count: s.sites_count, cpu_pct: s.cpu_pct, mem_pct: s.mem_pct, disk_pct: s.disk_pct, last_seen_at: s.last_seen_at,
   removed_at: s.removed_at, is_demo: s.is_demo,
 });
 
-export const PANEL_SQL = `SELECT p.*, c.id AS c_id, c.email AS c_email, c.name AS c_name,
+export const PANEL_SQL = `SELECT p.*, c.id AS c_id, c.email AS c_email, c.name AS c_name, c.company AS c_company,
   (SELECT count(*)::int FROM servers s WHERE s.panel_id=p.id AND s.removed_at IS NULL) AS servers_count
   FROM panels p JOIN customers c ON c.id=p.customer_id`;
 export const panelView = (p: any) => ({
