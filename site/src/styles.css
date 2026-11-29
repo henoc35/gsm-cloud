@@ -1,0 +1,99 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas,
+    'Liberation Mono', monospace;
+
+  --color-brand-50: #eef6f3;
+  --color-brand-100: #d6ebe3;
+  --color-brand-200: #acd6c7;
+  --color-brand-300: #7dbea8;
+  --color-brand-400: #4aa386;
+  --color-brand-500: #1f8a6a;
+  --color-brand-600: #17735a;
+  --color-brand-700: #115a46;
+  --color-brand-800: #0d4536;
+  --color-brand-900: #0a3329;
+  --color-brand-950: #05201a;
+
+  --color-mint: #9be3c5;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-stone-50 text-stone-800 antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply text-stone-900;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors;
+}
+@utility btn-primary {
+  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+}
+@utility btn-light {
+  @apply btn bg-mint text-brand-950 hover:bg-white;
+}
+@utility btn-ghost-dark {
+  @apply btn border border-white/20 text-white hover:border-white/50 hover:bg-white/5;
+}
+@utility btn-secondary {
+  @apply btn border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-100;
+}
+@utility eyebrow {
+  @apply font-mono text-xs font-medium uppercase tracking-[0.14em];
+}
+/* Quadrillage discret des zones sombres (pur CSS, aucune image). */
+@utility grid-lines {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+@utility pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
