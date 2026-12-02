@@ -1,6 +1,6 @@
-# Site vitrine GSM
+# Site vitrine Navirack
 
-Site public de GSM (panneau d'hébergement mutualisé au-dessus de Coolify) : présentation, fonctionnalités, tarifs, édition auto-hébergée, sécurité, pages légales.
+Site public de Navirack (panneau d'hébergement mutualisé au-dessus de Coolify) : présentation, fonctionnalités, tarifs, édition auto-hébergée, sécurité, pages légales.
 
 - React 19 + Vite 6 + TypeScript + Tailwind CSS 4, icônes lucide-react.
 - **100 % statique** : chaque page est prérendue en HTML au build. Aucun appel réseau côté navigateur, aucun cookie, aucun script tiers, police système.
@@ -55,7 +55,7 @@ Tout est centralisé dans **`src/config.ts`** :
 
 Puis relancer `npm run build`.
 
-Exception : l'image de partage `public/og-image.png` (1200 × 630) est un fichier fixe portant le nom « GSM ». Après un changement de nom, modifiez `public/og-image.svg` puis régénérez le PNG, par exemple :
+Exception : l'image de partage `public/og-image.png` (1200 × 630) est un fichier fixe portant le nom « Navirack ». Après un changement de nom, modifiez `public/og-image.svg` puis régénérez le PNG, par exemple :
 
 ```sh
 rsvg-convert -w 1200 -h 630 public/og-image.svg -o public/og-image.png

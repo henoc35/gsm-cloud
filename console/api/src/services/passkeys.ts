@@ -19,7 +19,7 @@ const ALGORITHMS = [-8, -7, -257];
 
 export function relyingParty(publicUrl: string, appKey: Buffer): RelyingParty {
   const u = new URL(publicUrl);
-  return { id: u.hostname, origin: u.origin, name: 'Console GSM Cloud', appKey };
+  return { id: u.hostname, origin: u.origin, name: 'Console Navirack Cloud', appKey };
 }
 
 /** Opaque, stable WebAuthn user handle (never the numeric id). */

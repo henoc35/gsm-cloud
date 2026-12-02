@@ -37,7 +37,7 @@ export function SelfHosted() {
           <ol className="mt-6 space-y-4">
             {s.steps.map((st, i) => (
               <li key={st.title} className="flex gap-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-mono text-sm font-semibold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-sm font-semibold text-on-accent">
                   {i + 1}
                 </span>
                 <div>
@@ -63,7 +63,7 @@ export function SelfHosted() {
         </div>
         <p className="mt-6 text-sm text-stone-600">
           {s.preferCloud}{' '}
-          <a href={signupUrl} className="inline-flex items-center gap-1 font-semibold text-brand-700 hover:text-brand-900">
+          <a href={signupUrl} className="inline-flex items-center gap-1 font-semibold text-accent-text hover:text-brand-900">
             {t.common.tryCloud}
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </a>

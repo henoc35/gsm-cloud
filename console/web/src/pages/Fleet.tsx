@@ -59,7 +59,7 @@ export function PanelsPage() {
   const d = l.query.data;
   return (
     <>
-      <PageHeader title="Panneaux" subtitle="Plans de contrôle GSM des clients, exploités par le cloud" />
+      <PageHeader title="Panneaux" subtitle="Plans de contrôle Navirack des clients, exploités par le cloud" />
       <Filters>
         <SearchInput label="Rechercher" placeholder="Client, adresse" value={l.params.q} onChange={(q) => l.set({ q })} />
         <Select id="pn-status" label="Statut" value={l.params.status} onChange={(status) => l.set({ status })} options={[['running', 'En service'], ['provisioning', 'Création'], ['upgrading', 'Mise à jour'], ['restarting', 'Redémarrage'], ['offline', 'Hors ligne'], ['error', 'Erreur']]} />

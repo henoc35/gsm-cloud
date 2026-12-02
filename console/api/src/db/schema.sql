@@ -1,4 +1,4 @@
--- GSM Cloud console schema v1. Idempotent: every statement uses IF NOT EXISTS / ON CONFLICT.
+-- Navirack Cloud console schema v1. Idempotent: every statement uses IF NOT EXISTS / ON CONFLICT.
 -- Money is stored in integer cents (XOF amounts too: 1 XOF = 100 cents, see README).
 
 -- ---------------------------------------------------------------- staff and authentication

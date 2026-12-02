@@ -1,4 +1,4 @@
-# Console super-admin GSM Cloud — API
+# Console super-admin Navirack Cloud — API
 
 Serveur de la console d'administration de l'offre cloud : équipe, clients, abonnements, facturation, paiements,
 serveurs et panneaux des clients, licences de l'édition Hébergeurs, alertes, journal d'audit. Un seul processus sert
@@ -105,7 +105,7 @@ depuis 10 minutes passe hors ligne avec une alerte.
 
 « Se connecter en tant que » : lien à usage unique valable 60 s vers `https://<panneau>/console-sso?token=…` ; le
 panneau le valide par `POST /api/ingest/impersonation/redeem`. Motif obligatoire, audité, visible du client.
-**[P-1]** : le côté panneau (route `/console-sso`, envoi des battements) reste à écrire dans le cœur GSM.
+**[P-1]** : le côté panneau (route `/console-sso`, envoi des battements) reste à écrire dans le cœur Navirack.
 
 ## Licences Hébergeurs
 
@@ -129,7 +129,7 @@ ressemblant à des secrets sont retirés) ; journal limité à méthode, chemin 
 docker build -f console/api/Dockerfile -t gsm-cloud-console .     # depuis la racine de gsm-cloud
 docker run -d --name console -p 3100:3100 \
   -e DATABASE_URL=postgresql://console:…@db/console -e APP_KEY=… -e PUBLIC_URL=https://console.exemple.com \
-  -e SMTP_URL=smtp://… -e MAIL_FROM='GSM Cloud <console@exemple.com>' -e LICENCE_PUBLIC_KEYS='{"gsm-2026-1":"…"}' \
+  -e SMTP_URL=smtp://… -e MAIL_FROM='Navirack Cloud <console@exemple.com>' -e LICENCE_PUBLIC_KEYS='{"gsm-2026-1":"…"}' \
   gsm-cloud-console
 docker exec -e CONSOLE_OWNER_EMAIL=vous@exemple.com console node dist/seed.js
 ```

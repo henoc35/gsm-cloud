@@ -159,7 +159,7 @@ export function ContactForm() {
           />
           <label htmlFor="cf-consent" className="text-sm text-stone-700">
             {f.consentBefore}
-            <a href={pathFor('privacy', lang)} className="font-medium text-brand-700 underline hover:text-brand-900">
+            <a href={pathFor('privacy', lang)} className="font-medium text-accent-text underline hover:text-brand-900">
               {f.consentLink}
             </a>
             {f.consentAfter}

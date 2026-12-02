@@ -20,7 +20,7 @@ export function CopyCommand({ command, copy, copied }: CopyCommandProps) {
   };
   return (
     <div className="flex items-stretch overflow-hidden rounded-xl border border-white/15 bg-black/40">
-      <pre className="flex-1 overflow-x-auto px-4 py-3.5 font-mono text-sm text-mint">
+      <pre className="flex-1 overflow-x-auto px-4 py-3.5 font-mono text-sm text-accent">
         <code>
           <span className="select-none text-stone-500">$ </span>
           {command}

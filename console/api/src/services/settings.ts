@@ -5,10 +5,10 @@ const providerFlag = z.object({ enabled: z.boolean().default(false) });
 
 export const settingsSchema = z.object({
   company: z.object({
-    name: z.string().trim().max(200).default('GSM Cloud'),
+    name: z.string().trim().max(200).default('Navirack Cloud'),
     address: z.string().trim().max(1000).default(''),
     tax_id: z.string().trim().max(100).default(''),
-  }).default({ name: 'GSM Cloud', address: '', tax_id: '' }),
+  }).default({ name: 'Navirack Cloud', address: '', tax_id: '' }),
   invoice_prefix: z.string().trim().regex(/^[A-Z0-9]{1,10}$/, 'Préfixe : 1 à 10 lettres majuscules ou chiffres').default('GSMC'),
   default_currency: z.enum(['USD', 'XOF', 'EUR']).default('USD'),
   providers: z.object({

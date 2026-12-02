@@ -175,7 +175,7 @@ function NotesTab({ c }: { c: CustomerDetail }) {
       </div>
       {can('customer.notes') && (
         <form className="card space-y-2 self-start p-3" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-          <Field label="Nouvelle note interne" htmlFor="note-body" hint="Visible uniquement par l'équipe GSM Cloud."><textarea id="note-body" className="input" rows={4} value={body} onChange={(e) => setBody(e.target.value)} required /></Field>
+          <Field label="Nouvelle note interne" htmlFor="note-body" hint="Visible uniquement par l'équipe Navirack Cloud."><textarea id="note-body" className="input" rows={4} value={body} onChange={(e) => setBody(e.target.value)} required /></Field>
           <ErrorBox error={add.error} />
           <button className="btn-primary" disabled={add.isPending || !body.trim()}><Plus className="h-4 w-4" aria-hidden />Ajouter</button>
         </form>

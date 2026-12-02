@@ -115,7 +115,7 @@ function CreateDialog({ open, onClose }: { open: boolean; onClose: () => void })
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           <p className="text-sm text-stone-600 sm:col-span-2">La console prépare une <b>demande non signée</b>. La signature se fait hors ligne avec la clé privée de gsm-pro : elle ne transite jamais par la console.</p>
           <div className="sm:col-span-2"><Field label="Titulaire (raison sociale)" htmlFor="lc-licensee"><input id="lc-licensee" className="input" value={f.licensee} onChange={(e) => setF({ ...f, licensee: e.target.value })} required minLength={2} autoFocus /></Field></div>
-          <Field label="Client GSM Cloud lié (identifiant, facultatif)" htmlFor="lc-cust"><input id="lc-cust" className="input font-mono" value={f.customer_id} onChange={(e) => setF({ ...f, customer_id: e.target.value })} /></Field>
+          <Field label="Client Navirack Cloud lié (identifiant, facultatif)" htmlFor="lc-cust"><input id="lc-cust" className="input font-mono" value={f.customer_id} onChange={(e) => setF({ ...f, customer_id: e.target.value })} /></Field>
           <Field label="Serveurs maximum" htmlFor="lc-max"><input id="lc-max" type="number" min={1} className="input" value={f.max_servers} onChange={(e) => setF({ ...f, max_servers: Number(e.target.value) })} required /></Field>
           <Field label="Durée (mois)" htmlFor="lc-months"><input id="lc-months" type="number" min={1} max={60} className="input" value={f.months} onChange={(e) => setF({ ...f, months: Number(e.target.value) })} required /></Field>
           <fieldset className="sm:col-span-2"><legend className="label">Fonctions incluses</legend>

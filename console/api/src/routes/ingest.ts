@@ -96,7 +96,7 @@ export function registerIngest(app: FastifyInstance, ctx: Ctx) {
     const now = ctx.now();
     return db.tx(async (q) => {
       const r = await redeemLink(q, ctx.cfg.appKey, b.token, panel.id, req.ip, now);
-      await addEvent(q, r.customer_id, 'impersonation.used', `Session ouverte par ${r.staff.name} (équipe GSM Cloud)`, { reason: r.reason }, true, now);
+      await addEvent(q, r.customer_id, 'impersonation.used', `Session ouverte par ${r.staff.name} (équipe Navirack Cloud)`, { reason: r.reason }, true, now);
       await audit(q, { system: `panel:${panel.id}`, ip: req.ip }, 'customer.impersonation_redeemed', `customer:${r.customer_id}`, { staff_id: r.staff_id });
       return { customer_id: r.customer_id, customer_email: r.customer_email, staff: r.staff, reason: r.reason, read_only: !!panel.read_only };
     });

@@ -78,7 +78,7 @@ export function DailyColumns({ title, points, format, formatAxis = format, summa
                 <text x={L - 6} y={y(v) + 3} textAnchor="end" className="tabular fill-stone-500 text-[10px]">{formatAxis(v)}</text>
               </g>
             ))}
-            {points.map((p, i) => <path key={p.date} d={bar(i, p.value)} className={hover === i ? 'fill-brand-800' : 'fill-brand-600'} />)}
+            {points.map((p, i) => <path key={p.date} d={bar(i, p.value)} className={hover === i ? 'fill-brand-500' : 'fill-shell'} />)}
             {points.length > 1 && <>
               <text x={x(0)} y={H - 5} className="fill-stone-500 text-[10px]">{fmtDay(points[0].date)}</text>
               <text x={x(n - 1) + bw} y={H - 5} textAnchor="end" className="fill-stone-500 text-[10px]">{fmtDay(points[n - 1].date)}</text>

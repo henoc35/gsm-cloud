@@ -142,7 +142,7 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     return db.tx(async (q) => {
       const link = await issueLink(q, ctx.cfg.appKey, { customerId: cid, panel, staff: a, reason: b.reason, now });
       // Shown to the customer in their panel's activity.
-      await addEvent(q, cid, 'impersonation', `${a.name} (équipe GSM Cloud) a ouvert une session sur votre compte`, { staff: a.name, reason: b.reason }, true, now);
+      await addEvent(q, cid, 'impersonation', `${a.name} (équipe Navirack Cloud) a ouvert une session sur votre compte`, { staff: a.name, reason: b.reason }, true, now);
       await audit(q, a, 'customer.impersonate', `customer:${cid}`, { reason: b.reason, panel_id: panel.id });
       return link;
     });

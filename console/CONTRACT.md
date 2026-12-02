@@ -1,4 +1,4 @@
-# Console super-admin GSM Cloud — contrat d'API (v1.1)
+# Console super-admin Navirack Cloud — contrat d'API (v1.1)
 
 Shared contract between `console/api` (Fastify + PostgreSQL) and `console/web` (React). Both sides must follow it
 exactly; any change goes into this file first. v1.1 = v1 plus the shapes and routes the implementation fixed

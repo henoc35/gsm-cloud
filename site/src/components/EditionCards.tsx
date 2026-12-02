@@ -10,7 +10,7 @@ export function EditionCards({ withProviders = false }: { withProviders?: boolea
   return (
     <div className={`grid gap-6 md:grid-cols-2 ${withProviders ? 'lg:grid-cols-3' : ''}`}>
       <article className="flex flex-col rounded-2xl border border-stone-200 bg-white p-7 shadow-sm">
-        <p className="eyebrow text-brand-700">{e.selfHosted.badge}</p>
+        <p className="eyebrow text-accent-text">{e.selfHosted.badge}</p>
         <h3 className="mt-3 text-2xl font-bold">{e.selfHosted.name}</h3>
         <p className="mt-2 text-stone-600">{e.selfHosted.description}</p>
         <p className="mt-6 flex items-baseline gap-2">
@@ -33,7 +33,7 @@ export function EditionCards({ withProviders = false }: { withProviders?: boolea
       <article className="relative flex flex-col overflow-hidden rounded-2xl bg-brand-900 p-7 text-brand-100 shadow-lg">
         <div className="grid-lines absolute inset-0" aria-hidden="true" />
         <div className="relative flex flex-1 flex-col">
-          <p className="eyebrow text-mint">{e.cloud.badge}</p>
+          <p className="eyebrow text-accent">{e.cloud.badge}</p>
           <h3 className="mt-3 text-2xl font-bold text-white">{e.cloud.name}</h3>
           <p className="mt-2 text-brand-100">{e.cloud.description}</p>
           <p className="mt-6">
@@ -43,7 +43,7 @@ export function EditionCards({ withProviders = false }: { withProviders?: boolea
           <ul className="mt-6 flex-1 space-y-2.5 text-sm">
             {e.cloud.points.map((pt) => (
               <li key={pt} className="flex gap-2.5">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
                 {pt}
               </li>
             ))}
@@ -56,7 +56,7 @@ export function EditionCards({ withProviders = false }: { withProviders?: boolea
 
       {withProviders && (
         <article className="flex flex-col rounded-2xl border border-stone-200 bg-white p-7 shadow-sm md:col-span-2 lg:col-span-1">
-          <p className="eyebrow text-brand-700">{e.providers.badge}</p>
+          <p className="eyebrow text-accent-text">{e.providers.badge}</p>
           <h3 className="mt-3 text-2xl font-bold">{e.providers.name}</h3>
           <p className="mt-2 text-stone-600">{e.providers.description}</p>
           <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">

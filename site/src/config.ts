@@ -5,10 +5,10 @@
  */
 export const config = {
   /** Nom affiché partout (en-tête, titres, textes). */
-  productName: 'GSM',
+  productName: 'Navirack',
   /** Domaine du site vitrine, sans protocole. */
   domain: 'example.io',
-  /** Adresse du panneau GSM Cloud (connexion / inscription). */
+  /** Adresse du panneau Navirack Cloud (connexion / inscription). */
   appUrl: 'https://app.example.io',
   /** Dépôt de l'édition auto-hébergée (libre et open source). */
   repoUrl: 'https://github.com/henoc35/gsm-server',

@@ -7,11 +7,11 @@ import { fmtDate, fmtDateTime, money, utc } from '../format';
 // ---------- statuses: icon + label + colour, so colour is never the only signal ----------
 type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'muted';
 const TONE: Record<Tone, [string, typeof CheckCircle2]> = {
-  ok: ['bg-emerald-50 text-emerald-800 ring-emerald-200', CheckCircle2],
-  warn: ['bg-amber-50 text-amber-900 ring-amber-200', AlertTriangle],
-  bad: ['bg-red-50 text-red-800 ring-red-200', XCircle],
-  info: ['bg-sky-50 text-sky-800 ring-sky-200', Clock],
-  muted: ['bg-stone-100 text-stone-600 ring-stone-200', MinusCircle],
+  ok: ['text-emerald-700 border-emerald-700/45', CheckCircle2],
+  warn: ['text-amber-700 border-amber-700/45', AlertTriangle],
+  bad: ['text-red-700 border-red-700/45', XCircle],
+  info: ['text-sky-700 border-sky-700/45', Clock],
+  muted: ['text-stone-600 border-stone-300', MinusCircle],
 };
 const STATUS: Record<string, [string, Tone]> = {
   // customers / subscriptions
@@ -34,8 +34,8 @@ export function Status({ value, label }: { value: string; label?: string }) {
   const [text, tone] = STATUS[value] ?? [value, 'muted' as Tone];
   const [cls, Icon] = TONE[tone];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${cls}`}>
-      <Icon className="h-3 w-3 shrink-0" aria-hidden />{label ?? text}
+    <span className={`inline-flex items-center gap-1 rounded-sm border bg-white py-px pr-2 pl-1.5 text-xs font-semibold whitespace-nowrap ${cls}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{label ?? text}
     </span>
   );
 }
@@ -223,7 +223,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, sort, order, onSort,
                 <th key={c.key} scope="col" className={`th ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''}`}
                   aria-sort={active ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
                   {c.sort && onSort ? (
-                    <button type="button" onClick={() => onSort(c.sort!)} className={`inline-flex items-center gap-1 rounded uppercase hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'text-stone-800' : ''}`}>
+                    <button type="button" onClick={() => onSort(c.sort!)} className={`inline-flex items-center gap-1 rounded hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'text-stone-800' : ''}`}>
                       {c.header}<Icon className={`h-3 w-3 ${active ? '' : 'opacity-40'}`} aria-hidden />
                     </button>
                   ) : c.header}

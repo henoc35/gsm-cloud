@@ -13,7 +13,7 @@ export function Security() {
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {s.principles.map((pr) => (
             <article key={pr.id} className="rounded-2xl border border-stone-200 bg-white p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-accent-text">
                 <IconFor id={pr.id} />
               </span>
               <h2 className="mt-4 text-lg font-semibold">{pr.title}</h2>
@@ -25,7 +25,7 @@ export function Security() {
           <h2 className="text-xl font-bold text-white">{s.reportTitle}</h2>
           <p className="mt-2">
             {s.reportText}{' '}
-            <a href={`mailto:${config.contactEmail}`} className="font-mono text-mint underline underline-offset-4">
+            <a href={`mailto:${config.contactEmail}`} className="font-mono text-accent underline underline-offset-4">
               {config.contactEmail}
             </a>
           </p>

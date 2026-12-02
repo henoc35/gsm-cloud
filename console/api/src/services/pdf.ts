@@ -2,6 +2,7 @@
  * Minimal PDF writer for invoices (no dependency). It uses the standard Helvetica fonts that every PDF reader
  * provides (no embedding) with WinAnsiEncoding, which covers French text and the euro sign. Text only, A4,
  * automatic page breaks: enough for an invoice, a few KB per file, no headless browser, no native module.
+ * Colours follow the Navirack charter: ink #1A1D45 for text, indigo #252C6B and saffron #F4A300 for the top band.
  */
 
 const CP1252: Record<number, number> = {
@@ -36,9 +37,15 @@ export function textWidth(s: string, size: number): number {
   return (w * size) / 1000;
 }
 
-export interface PdfText { x: number; y: number; text: string; size?: number; bold?: boolean; align?: 'left' | 'right' }
+/** Colour as #rrggbb. */
+type Hex = string;
+export interface PdfText { x: number; y: number; text: string; size?: number; bold?: boolean; align?: 'left' | 'right'; color?: Hex }
 export interface PdfLine { x1: number; y1: number; x2: number; y2: number }
-export interface PdfPage { texts: PdfText[]; lines: PdfLine[] }
+export interface PdfRect { x: number; y: number; w: number; h: number; color: Hex }
+export interface PdfPage { texts: PdfText[]; lines: PdfLine[]; rects?: PdfRect[] }
+
+const INK: Hex = '#1A1D45', LINE: Hex = '#767DA4', INDIGO: Hex = '#252C6B', SAFFRON: Hex = '#F4A300';
+const rgb = (h: Hex) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' ');
 
 export function buildPdf(pages: PdfPage[], title: string): Buffer {
   const objects: string[] = [];
@@ -49,12 +56,14 @@ export function buildPdf(pages: PdfPage[], title: string): Buffer {
   const fontBold = add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   const kids: number[] = [];
   for (const p of pages) {
-    const ops: string[] = ['0.5 w'];
+    const ops: string[] = [];
+    for (const r of p.rects ?? []) ops.push(`${rgb(r.color)} rg ${r.x.toFixed(2)} ${r.y.toFixed(2)} ${r.w.toFixed(2)} ${r.h.toFixed(2)} re f`);
+    ops.push('0.5 w', `${rgb(LINE)} RG`);
     for (const l of p.lines) ops.push(`${l.x1.toFixed(2)} ${l.y1.toFixed(2)} m ${l.x2.toFixed(2)} ${l.y2.toFixed(2)} l S`);
     for (const t of p.texts) {
       const size = t.size ?? 10;
       const x = t.align === 'right' ? t.x - textWidth(t.text, size) : t.x;
-      ops.push(`BT /${t.bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(2)} ${t.y.toFixed(2)} Td ${pdfString(t.text)} Tj ET`);
+      ops.push(`BT ${rgb(t.color ?? INK)} rg /${t.bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(2)} ${t.y.toFixed(2)} Td ${pdfString(t.text)} Tj ET`);
     }
     const stream = ops.join('\n');
     const content = add(`<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`);
@@ -62,7 +71,7 @@ export function buildPdf(pages: PdfPage[], title: string): Buffer {
   }
   objects[catalog - 1] = `<< /Type /Catalog /Pages ${pagesObj} 0 R >>`;
   objects[pagesObj - 1] = `<< /Type /Pages /Kids [${kids.map((k) => `${k} 0 R`).join(' ')}] /Count ${kids.length} >>`;
-  const info = add(`<< /Title ${pdfString(title)} /Producer (GSM Cloud console) >>`);
+  const info = add(`<< /Title ${pdfString(title)} /Producer (Navirack Cloud console) >>`);
 
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';
   const offsets: number[] = [];
@@ -100,13 +109,15 @@ function wrap(text: string, max: number): string[] {
 
 export function invoicePdf(inv: InvoiceDoc): Buffer {
   const pages: PdfPage[] = [];
-  let page: PdfPage = { texts: [], lines: [] };
+  // Top band: indigo across the page with a saffron segment, as on the charter's letterhead.
+  const band = (): PdfRect[] => [{ x: 0, y: 830, w: 595, h: 12, color: INDIGO }, { x: 50, y: 830, w: 64, h: 12, color: SAFFRON }];
+  let page: PdfPage = { texts: [], lines: [], rects: band() };
   pages.push(page);
   const L = 50, R = 545;
   let y = 790;
   const t = (x: number, text: string, o: Partial<PdfText> = {}) => page.texts.push({ x, y, text, ...o });
 
-  t(L, inv.seller.name || 'GSM Cloud', { size: 16, bold: true });
+  t(L, inv.seller.name || 'Navirack Cloud', { size: 16, bold: true, color: INDIGO });
   t(R, `FACTURE ${inv.number}`, { size: 14, bold: true, align: 'right' });
   y -= 18;
   for (const l of (inv.seller.address || '').split('\n').filter(Boolean).slice(0, 4)) { t(L, l, { size: 9 }); y -= 12; }
@@ -131,7 +142,7 @@ export function invoicePdf(inv: InvoiceDoc): Buffer {
   header();
   for (const line of inv.lines) {
     const parts = wrap(line.label, 58);
-    if (y - parts.length * 12 < 90) { page = { texts: [], lines: [] }; pages.push(page); y = 790; t(L, `Facture ${inv.number} (suite)`, { size: 9 }); header(); }
+    if (y - parts.length * 12 < 90) { page = { texts: [], lines: [], rects: band() }; pages.push(page); y = 790; t(L, `Facture ${inv.number} (suite)`, { size: 9 }); header(); }
     t(370, String(line.quantity), { size: 10, align: 'right' });
     t(460, money(line.unit_cents, inv.currency), { size: 10, align: 'right' });
     t(R, money(line.total_cents, inv.currency), { size: 10, align: 'right' });
@@ -143,6 +154,6 @@ export function invoicePdf(inv: InvoiceDoc): Buffer {
   t(460, 'Total', { size: 11, bold: true, align: 'right' }); t(R, money(inv.total_cents, inv.currency), { size: 11, bold: true, align: 'right' });
   y -= 30;
   if (inv.status === 'void') { t(L, 'Cette facture a été annulée.', { size: 10, bold: true }); y -= 14; }
-  page.texts.push({ x: L, y: 50, text: `${inv.seller.name || 'GSM Cloud'} — facture ${inv.number}. Montants en ${inv.currency}.`, size: 8 });
+  page.texts.push({ x: L, y: 50, text: `${inv.seller.name || 'Navirack Cloud'} — facture ${inv.number}. Montants en ${inv.currency}.`, size: 8 });
   return buildPdf(pages, `Facture ${inv.number}`);
 }
