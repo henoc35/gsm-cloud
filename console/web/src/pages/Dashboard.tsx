@@ -70,10 +70,10 @@ export function DashboardPage() {
                 <Link to="/clients" className="text-xs text-brand-700 hover:underline">{num(d.customers.total)} clients actifs ou en essai{d.customers.closed ? ` · ${num(d.customers.closed)} fermés` : ''}</Link>
               </div>
               <Segmented label="Clients par statut" parts={[
-                { key: 'active', label: 'Actifs', value: d.customers.active, color: '#09816B' },
-                { key: 'trialing', label: 'En essai', value: d.customers.trialing, color: '#0A46A2' },
-                { key: 'past_due', label: 'Impayés', value: d.customers.past_due, color: '#DCBD62', ink: '#1A1D45' },
-                { key: 'suspended', label: 'Suspendus', value: d.customers.suspended, color: '#832543' },
+                { key: 'active', label: 'Actifs', value: d.customers.active, color: 'var(--color-emerald-700)' },
+                { key: 'trialing', label: 'En essai', value: d.customers.trialing, color: 'var(--color-sky-700)' },
+                { key: 'past_due', label: 'Impayés', value: d.customers.past_due, color: 'var(--color-amber-700)' },
+                { key: 'suspended', label: 'Suspendus', value: d.customers.suspended, color: 'var(--color-red-700)' },
               ]} />
             </section>
 

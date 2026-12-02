@@ -51,14 +51,14 @@ function RequestPanel({ l, raw }: { l: Licence; raw?: unknown }) {
           <h3 className="text-sm font-medium">1. Demande non signée</h3>
           <div className="flex gap-1"><CopyButton text={json} /><button type="button" className="btn-ghost btn-sm" onClick={() => downloadText(`${l.licence_id}.request.json`, json + '\n')}><Download className="h-3.5 w-3.5" aria-hidden />Télécharger</button></div>
         </div>
-        <pre className="max-h-48 overflow-auto rounded-md bg-stone-900 p-3 font-mono text-xs text-stone-100" tabIndex={0} aria-label="Demande de licence au format JSON">{json}</pre>
+        <pre className="max-h-48 overflow-auto rounded-md bg-code p-3 font-mono text-xs text-code-ink" tabIndex={0} aria-label="Demande de licence au format JSON">{json}</pre>
       </div>
       <div>
         <div className="mb-1 flex items-center justify-between gap-2">
           <h3 className="text-sm font-medium">2. Signer hors ligne avec gsm-licence.mjs</h3>
           <CopyButton text={cmd} />
         </div>
-        <pre className="overflow-auto rounded-md bg-stone-900 p-3 font-mono text-xs text-stone-100" tabIndex={0} aria-label="Commande de signature">{cmd}</pre>
+        <pre className="overflow-auto rounded-md bg-code p-3 font-mono text-xs text-code-ink" tabIndex={0} aria-label="Commande de signature">{cmd}</pre>
         <p className="mt-1 text-xs text-stone-500">Remplacez <code>&lt;kid&gt;</code> / <code>$KID</code> par l'identifiant de votre clé (ex. <code>gsm-2026-1</code>). Les valeurs reprennent exactement la demande (identifiant, titulaire, serveurs, fonctions, échéance) : la console refuse un fichier qui ne correspond pas.</p>
       </div>
       <p className="text-sm text-stone-600"><b>3.</b> Téléversez ensuite le fichier signé produit : la console vérifie sa signature avec les clés publiques intégrées et sa conformité à la demande.</p>
@@ -82,7 +82,7 @@ function UploadDialog({ l, onClose }: { l: Licence | null; onClose: () => void }
     <Modal open={!!l} onClose={close} title={`Téléverser la licence signée${l ? ` — ${l.licence_id}` : ''}`}>
       <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
         <Field label="Fichier signé (.json)" htmlFor="lic-file">
-          <input id="lic-file" ref={file} type="file" accept=".json,application/json" className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-stone-200 file:bg-white file:px-3 file:py-1.5 file:text-sm"
+          <input id="lic-file" ref={file} type="file" accept=".json,application/json" className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-stone-200 file:bg-surface file:px-3 file:py-1.5 file:text-sm"
             onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
         </Field>
         <Field label="…ou collez son contenu" htmlFor="lic-text"><textarea id="lic-text" className="input font-mono text-xs" rows={6} value={text} onChange={(e) => setText(e.target.value)} spellCheck={false} /></Field>

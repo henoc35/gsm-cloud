@@ -34,7 +34,7 @@ export function Status({ value, label }: { value: string; label?: string }) {
   const [text, tone] = STATUS[value] ?? [value, 'muted' as Tone];
   const [cls, Icon] = TONE[tone];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-sm border bg-white py-px pr-2 pl-1.5 text-xs font-semibold whitespace-nowrap ${cls}`}>
+    <span className={`inline-flex items-center gap-1 rounded-sm border bg-surface py-px pr-2 pl-1.5 text-xs font-semibold whitespace-nowrap ${cls}`}>
       <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{label ?? text}
     </span>
   );
@@ -53,7 +53,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-500">{children}</div>;
+  return <div className="rounded-lg border border-dashed border-stone-300 bg-surface/60 p-6 text-center text-sm text-stone-500">{children}</div>;
 }
 
 export function Loading({ label = 'Chargement' }: { label?: string }) {
@@ -119,7 +119,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed right-4 bottom-4 left-4 z-[60] flex flex-col items-end gap-2 sm:left-auto" aria-live="polite" role="status">
         {toasts.map((t) => (
-          <div key={t.id} className={`pointer-events-auto rounded-md px-3.5 py-2 text-sm shadow-lg ${t.tone === 'ok' ? 'bg-stone-900 text-white' : 'bg-red-700 text-white'}`}>{t.text}</div>
+          <div key={t.id} className={`pointer-events-auto rounded-md px-3.5 py-2 text-sm shadow-lg ${t.tone === 'ok' ? 'bg-inverse text-on-inverse' : 'bg-red-700 text-on-status'}`}>{t.text}</div>
         ))}
       </div>
     </ToastCtx.Provider>
@@ -140,7 +140,7 @@ export function Modal({ open, onClose, title, children, wide, footer }: {
   return (
     <dialog ref={ref} aria-labelledby={titleId} onClose={onClose} onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className={`w-[calc(100%-2rem)] ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-lg border border-stone-200 bg-white p-0 text-stone-900 shadow-xl`}>
+      className={`w-[calc(100%-2rem)] ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-lg border border-stone-200 bg-surface p-0 text-stone-900 shadow-xl`}>
       {open && (
         <div className="max-h-[85vh] overflow-y-auto p-5">
           <div className="mb-4 flex items-start justify-between gap-3">

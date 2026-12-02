@@ -78,14 +78,14 @@ export function DailyColumns({ title, points, format, formatAxis = format, summa
                 <text x={L - 6} y={y(v) + 3} textAnchor="end" className="tabular fill-stone-500 text-[10px]">{formatAxis(v)}</text>
               </g>
             ))}
-            {points.map((p, i) => <path key={p.date} d={bar(i, p.value)} className={hover === i ? 'fill-brand-500' : 'fill-shell'} />)}
+            {points.map((p, i) => <path key={p.date} d={bar(i, p.value)} className={hover === i ? 'fill-brand-500' : 'fill-chart'} />)}
             {points.length > 1 && <>
               <text x={x(0)} y={H - 5} className="fill-stone-500 text-[10px]">{fmtDay(points[0].date)}</text>
               <text x={x(n - 1) + bw} y={H - 5} textAnchor="end" className="fill-stone-500 text-[10px]">{fmtDay(points[n - 1].date)}</text>
             </>}
           </svg>
           {hp && (
-            <div className="pointer-events-none absolute top-0 z-10 rounded-md border border-stone-200 bg-white px-2 py-1 text-xs shadow-sm" role="status"
+            <div className="pointer-events-none absolute top-0 z-10 rounded-md border border-stone-200 bg-surface px-2 py-1 text-xs shadow-sm" role="status"
               style={{ left: Math.min(Math.max(x(hover!) - 50, 0), w - 120) }}>
               <div className="font-semibold text-stone-900 tabular">{format(hp.value)}</div>
               <div className="text-stone-500">{fmtDay(hp.date)}</div>
@@ -113,7 +113,7 @@ export function Segmented({ parts, label }: { parts: { key: string; label: strin
         {total === 0 ? <div className="h-full w-full rounded bg-stone-100" /> : shown.map((p) => {
           return (
             <div key={p.key} title={`${p.label} : ${p.value} (${share(p.value)} %)`} className="flex h-full min-w-[3px] items-center rounded px-1.5 text-xs font-semibold tabular"
-              style={{ flexGrow: p.value, flexBasis: 0, background: p.color, color: p.ink ?? '#fff' }}>
+              style={{ flexGrow: p.value, flexBasis: 0, background: p.color, color: p.ink ?? 'var(--color-on-status)' }}>
               {fits(p) ? p.value : ''}
             </div>
           );
