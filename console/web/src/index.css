@@ -1,60 +1,198 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  /* Same brand ramp as the GSM site and core panel. */
-  --color-brand-50: #eef6f3;
-  --color-brand-100: #d6ebe3;
-  --color-brand-200: #acd6c7;
-  --color-brand-300: #7dbea8;
-  --color-brand-400: #4aa386;
-  --color-brand-500: #1f8a6a;
-  --color-brand-600: #17735a;
-  --color-brand-700: #115a46;
-  --color-brand-800: #0d4536;
-  --color-brand-900: #0a3329;
-  --color-brand-950: #05201a;
-  --color-mint: #9be3c5;
+/*
+ * Navirack — charte « Wax de Treichville », mêmes jetons que le panneau (gsm-server, apps/web/src/index.css).
+ * 60 % coton · 30 % indigo (menu) · 10 % safran (action). Les échelles (stone = neutres ; emerald, amber, red, sky =
+ * statuts ok, warn, err, info ; brand = accent) sont dérivées des 15 jetons --nv-*, redéfinis par le mode sombre.
+ */
+:root {
+  color-scheme: light;
+  --nv-bg: #F6F7FB;
+  --nv-surface: #FFFFFF;
+  --nv-line: #DADDEB;
+  --nv-ink: #1A1D45;
+  --nv-ink-muted: #565C7D;
+  --nv-shell: #252C6B;
+  --nv-shell-ink: #FFFFFF;
+  --nv-shell-muted: #B9BEE6;
+  --nv-accent: #F4A300;
+  --nv-accent-ink: #1A1D45;
+  --nv-accent-text: #94540A;
+  --nv-ok: #087C66;
+  --nv-warn: #796006;
+  --nv-err: #832543;
+  --nv-info: #0A46A2;
+  --nv-shadow: rgb(26 29 69 / 0.16);
+  --nv-chart: var(--nv-shell);
+}
+/* Mode sombre de la charte (jetons validés le 2026-12-02, contrastes AA vérifiés). */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --nv-bg: #12153A;
+  --nv-surface: #1B2050;
+  --nv-line: #2E3570;
+  --nv-ink: #EEF0FA;
+  --nv-ink-muted: #A9AED6;
+  --nv-shell: #0C0F2B;
+  --nv-shell-ink: #EEF0FA;
+  --nv-shell-muted: #A9AED6;
+  --nv-accent: #F4A300;
+  --nv-accent-ink: #12153A;
+  --nv-accent-text: #FFC04D;
+  --nv-ok: #6BCCB4;
+  --nv-warn: #E2D37B;
+  --nv-err: #E3766F;
+  --nv-info: #54A2CD;
+  --nv-shadow: rgb(0 0 0 / 0.45);
+  --nv-chart: var(--nv-ink-muted);
+}
+
+@theme static {
+  --font-sans: "Gantari Variable", "Gantari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bai Jamjuree", "Gantari Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Azeret Mono Variable", "Azeret Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 6px;   /* badges */
+  --radius-md: 10px;  /* boutons, champs */
+  --radius-lg: 10px;  /* entrées de menu */
+  --radius-xl: 14px;  /* cartes, panneaux */
+
+  --color-stone-50: var(--nv-bg);
+  --color-stone-100: color-mix(in oklab, var(--nv-line) 45%, var(--nv-bg));
+  --color-stone-200: var(--nv-line);
+  --color-stone-300: color-mix(in oklab, var(--nv-ink-muted) 25%, var(--nv-line));
+  --color-stone-400: color-mix(in oklab, var(--nv-ink-muted) 60%, var(--nv-line));
+  --color-stone-500: var(--nv-ink-muted);
+  --color-stone-600: color-mix(in oklab, var(--nv-ink-muted) 75%, var(--nv-ink));
+  --color-stone-700: color-mix(in oklab, var(--nv-ink-muted) 45%, var(--nv-ink));
+  --color-stone-800: color-mix(in oklab, var(--nv-ink-muted) 20%, var(--nv-ink));
+  --color-stone-900: var(--nv-ink);
+  --color-stone-950: var(--nv-ink);
+
+  --color-emerald-50: color-mix(in oklab, var(--nv-ok) 8%, var(--nv-surface));
+  --color-emerald-100: color-mix(in oklab, var(--nv-ok) 15%, var(--nv-surface));
+  --color-emerald-200: color-mix(in oklab, var(--nv-ok) 28%, var(--nv-surface));
+  --color-emerald-300: color-mix(in oklab, var(--nv-ok) 45%, var(--nv-surface));
+  --color-emerald-400: color-mix(in oklab, var(--nv-ok) 65%, var(--nv-surface));
+  --color-emerald-500: color-mix(in oklab, var(--nv-ok) 80%, var(--nv-surface));
+  --color-emerald-600: color-mix(in oklab, var(--nv-ok) 90%, var(--nv-surface));
+  --color-emerald-700: var(--nv-ok);
+  --color-emerald-800: color-mix(in oklab, var(--nv-ok) 78%, var(--nv-ink));
+  --color-emerald-900: color-mix(in oklab, var(--nv-ok) 60%, var(--nv-ink));
+  --color-emerald-950: color-mix(in oklab, var(--nv-ok) 35%, var(--nv-ink));
+
+  --color-amber-50: color-mix(in oklab, var(--nv-warn) 8%, var(--nv-surface));
+  --color-amber-100: color-mix(in oklab, var(--nv-warn) 15%, var(--nv-surface));
+  --color-amber-200: color-mix(in oklab, var(--nv-warn) 28%, var(--nv-surface));
+  --color-amber-300: color-mix(in oklab, var(--nv-warn) 45%, var(--nv-surface));
+  --color-amber-400: color-mix(in oklab, var(--nv-warn) 65%, var(--nv-surface));
+  --color-amber-500: color-mix(in oklab, var(--nv-warn) 80%, var(--nv-surface));
+  --color-amber-600: color-mix(in oklab, var(--nv-warn) 90%, var(--nv-surface));
+  --color-amber-700: var(--nv-warn);
+  --color-amber-800: color-mix(in oklab, var(--nv-warn) 78%, var(--nv-ink));
+  --color-amber-900: color-mix(in oklab, var(--nv-warn) 60%, var(--nv-ink));
+  --color-amber-950: color-mix(in oklab, var(--nv-warn) 35%, var(--nv-ink));
+
+  --color-red-50: color-mix(in oklab, var(--nv-err) 8%, var(--nv-surface));
+  --color-red-100: color-mix(in oklab, var(--nv-err) 15%, var(--nv-surface));
+  --color-red-200: color-mix(in oklab, var(--nv-err) 28%, var(--nv-surface));
+  --color-red-300: color-mix(in oklab, var(--nv-err) 45%, var(--nv-surface));
+  --color-red-400: color-mix(in oklab, var(--nv-err) 65%, var(--nv-surface));
+  --color-red-500: color-mix(in oklab, var(--nv-err) 80%, var(--nv-surface));
+  --color-red-600: color-mix(in oklab, var(--nv-err) 90%, var(--nv-surface));
+  --color-red-700: var(--nv-err);
+  --color-red-800: color-mix(in oklab, var(--nv-err) 78%, var(--nv-ink));
+  --color-red-900: color-mix(in oklab, var(--nv-err) 60%, var(--nv-ink));
+  --color-red-950: color-mix(in oklab, var(--nv-err) 35%, var(--nv-ink));
+
+  --color-sky-50: color-mix(in oklab, var(--nv-info) 8%, var(--nv-surface));
+  --color-sky-100: color-mix(in oklab, var(--nv-info) 15%, var(--nv-surface));
+  --color-sky-200: color-mix(in oklab, var(--nv-info) 28%, var(--nv-surface));
+  --color-sky-300: color-mix(in oklab, var(--nv-info) 45%, var(--nv-surface));
+  --color-sky-400: color-mix(in oklab, var(--nv-info) 65%, var(--nv-surface));
+  --color-sky-500: color-mix(in oklab, var(--nv-info) 80%, var(--nv-surface));
+  --color-sky-600: color-mix(in oklab, var(--nv-info) 90%, var(--nv-surface));
+  --color-sky-700: var(--nv-info);
+  --color-sky-800: color-mix(in oklab, var(--nv-info) 78%, var(--nv-ink));
+  --color-sky-900: color-mix(in oklab, var(--nv-info) 60%, var(--nv-ink));
+  --color-sky-950: color-mix(in oklab, var(--nv-info) 35%, var(--nv-ink));
+
+  /* Accent (safran par défaut, recalculé par la marque blanche dans components/Brand.tsx). */
+  --color-brand-50: color-mix(in oklab, var(--nv-accent) 10%, var(--nv-surface));
+  --color-brand-100: color-mix(in oklab, var(--nv-accent) 20%, var(--nv-surface));
+  --color-brand-200: color-mix(in oklab, var(--nv-accent) 35%, var(--nv-surface));
+  --color-brand-300: color-mix(in oklab, var(--nv-accent) 60%, var(--nv-surface));
+  --color-brand-400: color-mix(in oklab, var(--nv-accent) 80%, var(--nv-surface));
+  --color-brand-500: var(--nv-accent);
+  --color-brand-600: var(--nv-accent);
+  --color-brand-700: var(--nv-accent-text);
+  --color-brand-800: color-mix(in oklab, var(--nv-accent-text) 80%, var(--nv-ink));
+  --color-brand-900: color-mix(in oklab, var(--nv-accent-text) 60%, var(--nv-ink));
+  --color-brand-950: color-mix(in oklab, var(--nv-accent-text) 35%, var(--nv-ink));
+  --color-brand-hover: color-mix(in oklab, var(--nv-accent) 88%, black);
+  --color-brand-ink: var(--nv-accent-ink);   /* texte posé sur l'accent */
+
+  /* Coque : menu latéral et barre du haut (le 30 %). */
+  --color-shell: var(--nv-shell);
+  --color-shell-ink: var(--nv-shell-ink);
+  --color-shell-muted: var(--nv-shell-muted);
+  --color-shell-line: color-mix(in oklab, var(--nv-shell-ink) 12%, transparent);
+
+  /* Rôles qui ne sont pas des échelles. */
+  --color-surface: var(--nv-surface);           /* cartes, panneaux, champs (au lieu de bg-white) */
+  --color-inverse: var(--nv-ink);               /* bulle de notification, onglet actif sombre */
+  --color-on-inverse: var(--nv-surface);
+  --color-on-status: var(--nv-surface);         /* texte sur un fond de statut plein (bouton Supprimer) */
+  --color-scrim: rgb(8 9 30 / 0.5);             /* voile derrière une fenêtre, sombre dans les deux modes */
+  --color-code: color-mix(in oklab, var(--nv-shell) 30%, #0B0C14);  /* journaux, terminal : toujours sombre */
+  --color-code-ink: #E4E6F2;
+  --color-line-strong: color-mix(in oklab, var(--nv-ink-muted) 80%, var(--nv-surface));  /* bordure des champs : 3:1 */
+  --color-focus: var(--nv-ink);
+  --color-chart: var(--nv-chart);               /* courbes et barres : l'indigo en clair, un gris clair en sombre */
+
+  --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-pop: 0 8px 24px var(--nv-shadow);  /* ce qui flotte : menus, fenêtres. Les cartes n'ont pas d'ombre. */
 }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500;
+  @apply inline-flex items-center justify-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,transform] duration-150 ease-out-quick active:scale-[.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+  @apply btn bg-brand-600 text-brand-ink hover:bg-brand-hover;
 }
 @utility btn-ghost {
-  @apply btn border border-stone-200 bg-white text-stone-700 shadow-sm hover:bg-stone-50;
+  @apply btn border border-line-strong/60 bg-surface text-stone-800 hover:bg-stone-50;
 }
 @utility btn-danger {
-  @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:outline-red-500;
+  @apply btn border border-red-700/60 bg-surface text-red-700 hover:bg-red-50 focus-visible:outline-red-700;
 }
 @utility btn-sm {
   @apply px-2 py-1 text-xs;
 }
 @utility card {
-  @apply rounded-lg border border-stone-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)];
+  @apply rounded-xl border border-stone-200 bg-surface;
 }
 @utility input {
-  @apply w-full rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-sm placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none disabled:bg-stone-100 disabled:text-stone-500;
+  @apply w-full rounded-md border border-line-strong/70 bg-surface px-2.5 py-1.5 text-sm text-stone-900 placeholder:text-stone-500 focus:border-stone-900 focus:ring-2 focus:ring-brand-500/40 focus:outline-none disabled:border-stone-200 disabled:bg-stone-100 disabled:text-stone-500;
 }
 @utility label {
-  @apply mb-1 block text-xs font-medium text-stone-600;
+  @apply mb-1 block text-[13px] font-semibold text-stone-700;
 }
 @utility th {
-  @apply px-3 py-2 text-left text-[11px] font-medium tracking-wide whitespace-nowrap text-stone-500 uppercase;
+  @apply px-3 py-2 text-left text-[13px] font-semibold whitespace-nowrap text-stone-600;
 }
 @utility td {
   @apply border-t border-stone-100 px-3 py-1.5 text-sm whitespace-nowrap;
 }
 
-html { color-scheme: light; }
+html { accent-color: var(--nv-accent); }
 body { @apply bg-stone-50 text-stone-900 antialiased; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+code, kbd, pre, samp { font-family: var(--font-mono); }
 dd { overflow-wrap: anywhere; min-width: 0; }
 .tabular { font-variant-numeric: tabular-nums; }
 
-dialog::backdrop { background: rgb(28 25 23 / 0.45); backdrop-filter: blur(2px); }
+dialog::backdrop { background: rgb(8 9 30 / 0.5); backdrop-filter: blur(2px); }
 dialog { margin: auto; }
 
 /* Row focus for keyboard-navigable tables. */

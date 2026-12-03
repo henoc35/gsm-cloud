@@ -20,7 +20,7 @@ function Tile({ label, value, sub, to, tone }: { label: string; value: ReactNode
     </>
   );
   return to
-    ? <Link to={to} className="card block p-3.5 hover:border-brand-300 focus-visible:outline-2 focus-visible:outline-brand-500">{body}</Link>
+    ? <Link to={to} className="card block p-3.5 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-brand-500">{body}</Link>
     : <div className="card p-3.5">{body}</div>;
 }
 
@@ -29,7 +29,7 @@ export function DashboardPage() {
   const [cur, setCur] = useState<string | null>(null);
   return (
     <>
-      <PageHeader title="Tableau de bord" subtitle="Vue d'ensemble de GSM Cloud — montants par devise, jamais additionnés entre devises" />
+      <PageHeader title="Tableau de bord" subtitle="Vue d'ensemble de Navirack Cloud — montants par devise, jamais additionnés entre devises" />
       <Q q={q}>{(d) => {
         const signups = d.signups_30d.map((p) => ({ date: p.date, value: p.count }));
         const totalSignups = signups.reduce((s, p) => s + p.value, 0);
@@ -70,10 +70,10 @@ export function DashboardPage() {
                 <Link to="/clients" className="text-xs text-brand-700 hover:underline">{num(d.customers.total)} clients actifs ou en essai{d.customers.closed ? ` · ${num(d.customers.closed)} fermés` : ''}</Link>
               </div>
               <Segmented label="Clients par statut" parts={[
-                { key: 'active', label: 'Actifs', value: d.customers.active, color: '#17735a' },
-                { key: 'trialing', label: 'En essai', value: d.customers.trialing, color: '#257de0' },
-                { key: 'past_due', label: 'Impayés', value: d.customers.past_due, color: '#fbb315', ink: '#0b0b0b' },
-                { key: 'suspended', label: 'Suspendus', value: d.customers.suspended, color: '#dc3c3d' },
+                { key: 'active', label: 'Actifs', value: d.customers.active, color: 'var(--color-emerald-700)' },
+                { key: 'trialing', label: 'En essai', value: d.customers.trialing, color: 'var(--color-sky-700)' },
+                { key: 'past_due', label: 'Impayés', value: d.customers.past_due, color: 'var(--color-amber-700)' },
+                { key: 'suspended', label: 'Suspendus', value: d.customers.suspended, color: 'var(--color-red-700)' },
               ]} />
             </section>
 
@@ -87,7 +87,7 @@ export function DashboardPage() {
                   <div role="radiogroup" aria-label="Devise des encaissements" className="mb-2 inline-flex rounded-md border border-stone-200 p-0.5 text-xs">
                     {currencies.map((c) => (
                       <button key={c} type="button" role="radio" aria-checked={c === shown} onClick={() => setCur(c)}
-                        className={`rounded px-2 py-0.5 focus-visible:outline-2 focus-visible:outline-brand-500 ${c === shown ? 'bg-brand-600 font-medium text-white' : 'text-stone-600 hover:bg-stone-100'}`}>{c}</button>
+                        className={`rounded px-2 py-0.5 focus-visible:outline-2 focus-visible:outline-brand-500 ${c === shown ? 'bg-brand-600 font-semibold text-brand-ink' : 'text-stone-600 hover:bg-stone-100'}`}>{c}</button>
                     ))}
                   </div>
                 )}

@@ -2,8 +2,11 @@ import { lazy, StrictMode, Suspense, type ComponentType, type ReactNode } from '
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { QueryClientProvider, useQuery } from '@tanstack/react-query';
-import '@fontsource-variable/inter';
+import '@fontsource/bai-jamjuree/600.css';
+import '@fontsource-variable/gantari/wght.css';
+import '@fontsource-variable/azeret-mono/wght.css';
 import './index.css';
+import { bootMode } from './theme';
 import { ApiError, get, queryClient, setCsrf, type MeAnswer } from './api';
 import { MeCtx, useMe } from './auth';
 import { Loading, ToastProvider } from './components/ui';
@@ -95,6 +98,7 @@ function App() {
   );
 }
 
+bootMode();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>

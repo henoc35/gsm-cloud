@@ -25,7 +25,7 @@ export function Features() {
         {f.groups.map((g) => (
           <section key={g.id} id={g.id} className="scroll-mt-16 rounded-2xl border border-stone-200 bg-white p-7">
             <div className="flex items-center gap-3">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-accent-text">
                 <IconFor id={g.id} />
               </span>
               <h2 className="text-xl font-bold">{g.title}</h2>

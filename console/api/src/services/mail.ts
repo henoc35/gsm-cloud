@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import nodemailer from 'nodemailer';
+import { renderMailHtml } from './mail-html.js';
 
 export interface Mail { to: string; subject: string; text: string }
 export interface Mailer { send(m: Mail): Promise<void> }
@@ -28,20 +29,20 @@ export class OutboxMailer implements Mailer {
 
 export function smtpMailer(url: string, from: string): Mailer {
   const transport = nodemailer.createTransport(url);
-  return { async send(m) { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text }); } };
+  return { async send(m) { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: renderMailHtml(m.subject, m.text) }); } };
 }
 
 export const templates = {
   loginCode: (name: string, code: string) => ({
-    subject: `Code de connexion à la console GSM Cloud : ${code}`,
-    text: `Bonjour ${name},\n\nVotre code de connexion à la console GSM Cloud est : ${code}\n\nIl est valable 10 minutes. Si vous n'avez pas demandé ce code, ignorez ce message et prévenez le propriétaire de la console.\n`,
+    subject: `Code de connexion à la console Navirack Cloud : ${code}`,
+    text: `Bonjour ${name},\n\nVotre code de connexion à la console Navirack Cloud est : ${code}\n\nIl est valable 10 minutes. Si vous n'avez pas demandé ce code, ignorez ce message et prévenez le propriétaire de la console.\n`,
   }),
   invite: (name: string, url: string, by: string) => ({
-    subject: 'Invitation à la console GSM Cloud',
-    text: `Bonjour ${name},\n\n${by} vous a ajouté(e) à l'équipe de la console GSM Cloud.\nConnectez-vous sur ${url} avec cette adresse e-mail : un code vous sera envoyé, puis vous configurerez un second facteur (application d'authentification ou clé d'accès), obligatoire.\n`,
+    subject: 'Invitation à la console Navirack Cloud',
+    text: `Bonjour ${name},\n\n${by} vous a ajouté(e) à l'équipe de la console Navirack Cloud.\nConnectez-vous sur ${url} avec cette adresse e-mail : un code vous sera envoyé, puis vous configurerez un second facteur (application d'authentification ou clé d'accès), obligatoire.\n`,
   }),
   factorAdded: (name: string, what: string) => ({
-    subject: 'Nouveau second facteur sur votre compte de la console GSM Cloud',
+    subject: 'Nouveau second facteur sur votre compte de la console Navirack Cloud',
     text: `Bonjour ${name},\n\n${what} vient d'être ajouté(e) à votre compte. Si ce n'est pas vous, prévenez immédiatement le propriétaire de la console.\n`,
   }),
 };

@@ -2,9 +2,10 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboard
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import {
-  Bell, BadgeCheck, ChevronDown, CreditCard, FileText, Gauge, HardDrive, LayoutDashboard, LogOut, Menu, PanelsTopLeft, Repeat, ScrollText,
-  Search, Settings, ShieldCheck, UserCog, Users, X,
+  Bell, BadgeCheck, ChevronDown, CreditCard, FileText, HardDrive, LayoutDashboard, LogOut, Menu, PanelsTopLeft, Repeat, ScrollText,
+  Monitor, Moon, Search, Settings, ShieldCheck, Sun, UserCog, Users, X,
 } from 'lucide-react';
+import { setMode, useMode, type Mode } from '../theme';
 import { get, items, post, qs, queryClient, setCsrf, type Alert, type Customer, type Page } from '../api';
 import { can, ROLE_LABEL, useMe, type Action } from '../auth';
 import { Status } from './ui';
@@ -43,16 +44,13 @@ export function Shell({ children }: { children: ReactNode }) {
     ]],
   ];
   const link = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition focus-visible:outline-2 focus-visible:outline-mint ${isActive ? 'bg-white/10 font-medium text-white' : 'text-brand-100/80 hover:bg-white/5 hover:text-white'}`;
+    `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 ${isActive ? 'bg-brand-600 font-semibold text-brand-ink' : 'text-shell-muted hover:bg-surface/8 hover:text-shell-ink'}`;
 
   const sidebar = (
-    <div className="flex h-full flex-col overflow-y-auto bg-brand-950 px-2.5 py-3 text-white">
-      <div className="mb-4 flex items-center gap-2.5 px-2">
-        <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500"><Gauge className="h-4 w-4" aria-hidden /></div>
-        <div className="min-w-0">
-          <div className="truncate text-sm font-semibold tracking-tight">GSM Cloud</div>
-          <div className="truncate text-[11px] text-brand-200/80">Console d'exploitation</div>
-        </div>
+    <div className="flex h-full flex-col overflow-y-auto bg-shell px-2.5 py-3 text-shell-ink">
+      <div className="mb-5 px-2 pt-1">
+        <img src="/brand/navirack-proue-logo-sombre.svg" alt="Navirack Cloud" className="h-7 w-auto" />
+        <div className="mt-1.5 truncate text-xs text-shell-muted">Console d'exploitation</div>
       </div>
       <nav aria-label="Navigation principale" className="space-y-3">
         {groups.map(([title, list]) => {
@@ -60,13 +58,13 @@ export function Shell({ children }: { children: ReactNode }) {
           if (!visible.length) return null;
           return (
             <div key={title ?? 'main'}>
-              {title && <div className="mb-1 px-2.5 text-[10px] font-semibold tracking-wider text-brand-300/70 uppercase">{title}</div>}
+              {title && <div className="mb-1 px-2.5 text-[13px] font-semibold text-shell-muted/80">{title}</div>}
               <ul className="space-y-0.5">
                 {visible.map((i) => (
                   <li key={i.to}>
                     <NavLink to={i.to} end={i.end} className={link}>
                       <i.icon className={ICON} aria-hidden /><span className="flex-1">{i.label}</span>
-                      {!!i.badge && <span className="tabular rounded-full bg-red-600 px-1.5 text-[11px] font-semibold text-white" aria-label={`${i.badge} ouvertes`}>{i.badge}</span>}
+                      {!!i.badge && <span className="tabular rounded-sm bg-red-100 px-1.5 text-[11px] font-semibold text-red-800" aria-label={`${i.badge} ouvertes`}>{i.badge}</span>}
                     </NavLink>
                   </li>
                 ))}
@@ -75,25 +73,25 @@ export function Shell({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
-      <p className="mt-auto px-2.5 pt-4 text-[11px] text-brand-300/60">Heures affichées : Abidjan (UTC+0). Survolez une date pour l'heure UTC.</p>
+      <p className="mt-auto px-2.5 pt-4 text-xs text-shell-muted/80">Heures affichées : Abidjan (UTC+0). Survolez une date pour l'heure UTC.</p>
     </div>
   );
 
   return (
     <div className="min-h-screen lg:flex">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:shadow">Aller au contenu</a>
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded focus:bg-surface focus:text-stone-900 focus:px-3 focus:py-2 focus:shadow">Aller au contenu</a>
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 lg:block">{sidebar}</aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <div className="absolute inset-0 bg-stone-900/40" onClick={() => setOpen(false)} />
-          <div className="absolute inset-y-0 left-0 w-64 max-w-[85vw] shadow-xl">
-            <button className="absolute top-3 right-2 z-10 rounded-md p-1 text-brand-100 hover:bg-white/10" aria-label="Fermer le menu" onClick={() => setOpen(false)} autoFocus><X className="h-5 w-5" /></button>
+          <div className="absolute inset-0 bg-scrim" onClick={() => setOpen(false)} />
+          <div className="absolute inset-y-0 left-0 w-64 max-w-[85vw] shadow-pop">
+            <button className="absolute top-3 right-2 z-10 rounded-md p-1 text-shell-muted hover:bg-surface/10" aria-label="Fermer le menu" onClick={() => setOpen(false)} autoFocus><X className="h-5 w-5" /></button>
             {sidebar}
           </div>
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-stone-200 bg-white/95 px-3 py-2 backdrop-blur lg:px-6">
+        <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-stone-200 bg-surface/95 px-3 py-2 backdrop-blur lg:px-6">
           <button className="rounded-md p-1.5 hover:bg-stone-100 lg:hidden" aria-label="Ouvrir le menu" aria-expanded={open} onClick={() => setOpen(true)}><Menu className="h-5 w-5" /></button>
           <GlobalSearch />
           <StaffMenu />
@@ -143,7 +141,7 @@ function GlobalSearch() {
           else if (e.key === 'Escape') { setOpen(false); }
         }} />
       {show && (
-        <ul id={`${id}-list`} role="listbox" aria-label="Clients trouvés" className="absolute top-full right-0 left-0 z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-stone-200 bg-white py-1 shadow-lg">
+        <ul id={`${id}-list`} role="listbox" aria-label="Clients trouvés" className="absolute top-full right-0 left-0 z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-stone-200 bg-surface py-1 shadow-pop">
           {res.isLoading && <li className="px-3 py-2 text-sm text-stone-500">Recherche…</li>}
           {!res.isLoading && !list.length && <li className="px-3 py-2 text-sm text-stone-500">Aucun client ne correspond.</li>}
           {list.map((c, i) => (
@@ -187,13 +185,13 @@ function StaffMenu() {
     <div ref={box} className="relative ml-auto" onKeyDown={onKey}>
       <button type="button" className="flex items-center gap-2 rounded-md px-1.5 py-1 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-brand-500"
         aria-haspopup="menu" aria-expanded={open} aria-controls={`${id}-menu`} onClick={() => setOpen(!open)}>
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-brand-700 text-[11px] font-semibold text-white" aria-hidden>{initials}</span>
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-shell text-[11px] font-semibold text-shell-ink" aria-hidden>{initials}</span>
         <span className="hidden text-left sm:block"><span className="block max-w-40 truncate text-sm leading-tight font-medium">{me.name}</span><span className="block text-[11px] leading-tight text-stone-500">{ROLE_LABEL[me.role] ?? me.role}</span></span>
         <ChevronDown className="h-4 w-4 text-stone-400" aria-hidden />
         <span className="sr-only">Menu du compte</span>
       </button>
       {open && (
-        <div id={`${id}-menu`} role="menu" aria-label="Compte" className="absolute right-0 z-40 mt-1 w-64 rounded-md border border-stone-200 bg-white py-1 shadow-lg">
+        <div id={`${id}-menu`} role="menu" aria-label="Compte" className="absolute right-0 z-40 mt-1 w-64 rounded-md border border-stone-200 bg-surface py-1 shadow-pop">
           <div className="border-b border-stone-100 px-3 py-2 text-xs text-stone-500">
             <div className="truncate font-medium text-stone-800">{me.email}</div>
             <div>{ROLE_LABEL[me.role]} · 2FA : {me.mfa.totp ? 'application' : 'non'}, {me.mfa.passkeys} clé{me.mfa.passkeys > 1 ? 's' : ''} d'accès</div>
@@ -204,11 +202,31 @@ function StaffMenu() {
           <button role="menuitem" className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-stone-50 focus:bg-stone-50 focus:outline-none" onClick={() => { setOpen(false); nav('/securite#cles'); }}>
             <BadgeCheck className="h-4 w-4 text-stone-500" aria-hidden />Clés d'accès
           </button>
+          <ModeChoice />
           <button role="menuitem" className="flex w-full items-center gap-2 border-t border-stone-100 px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50 focus:bg-red-50 focus:outline-none" onClick={() => logout.mutate()} disabled={logout.isPending}>
             <LogOut className="h-4 w-4" aria-hidden />Se déconnecter
           </button>
         </div>
       )}
+    </div>
+  );
+}
+
+const MODES: [Mode, string, typeof Sun][] = [['light', 'Clair', Sun], ['dark', 'Sombre', Moon], ['system', 'Système', Monitor]];
+/** Light, dark or the system's mode, in the account menu. */
+function ModeChoice() {
+  const mode = useMode();
+  return (
+    <div className="border-t border-stone-100 px-3 py-2">
+      <div className="mb-1.5 text-xs text-stone-500" id="mode-label">Apparence</div>
+      <div role="radiogroup" aria-labelledby="mode-label" className="flex rounded-md border border-line-strong/60 p-0.5">
+        {MODES.map(([m, label, Icon]) => (
+          <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}
+            className={`inline-flex flex-1 items-center justify-center gap-1 rounded-[7px] px-1.5 py-1 text-xs transition-colors duration-150 ${mode === m ? 'bg-inverse font-semibold text-on-inverse' : 'text-stone-600 hover:text-stone-900'}`}>
+            <Icon className="h-3.5 w-3.5" aria-hidden />{label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }

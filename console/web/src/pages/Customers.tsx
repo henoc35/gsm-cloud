@@ -67,7 +67,7 @@ export function CustomersPage() {
   const d = l.query.data;
   return (
     <>
-      <PageHeader title="Clients" subtitle={d ? `${num(d.total)} comptes GSM Cloud` : undefined} />
+      <PageHeader title="Clients" subtitle={d ? `${num(d.total)} comptes Navirack Cloud` : undefined} />
       <Filters>
         <SearchInput label="Rechercher" placeholder="E-mail, nom ou société" value={l.params.q} onChange={(q) => l.set({ q })} />
         <Select id="f-status" label="Statut" value={l.params.status} onChange={(status) => l.set({ status })} options={CUSTOMER_STATUSES} />

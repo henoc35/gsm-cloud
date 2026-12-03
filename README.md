@@ -1,6 +1,6 @@
 # gsm-cloud (privé)
 
-Ce qui est propre à l'offre cloud de GSM. Le produit lui-même vit dans le dépôt public `henoc35/gsm-server` ; le cloud utilise l'image qu'il publie, à une version figée.
+Ce qui est propre à l'offre cloud de Navirack. Le produit lui-même vit dans le dépôt public `henoc35/gsm-server` ; le cloud utilise l'image qu'il publie, à une version figée.
 
 | Dossier | Contenu | État |
 |---|---|---|

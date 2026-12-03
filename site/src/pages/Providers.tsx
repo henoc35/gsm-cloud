@@ -25,13 +25,13 @@ export function Providers() {
       </PageHeader>
 
       <section className="container-page py-20" aria-labelledby="offre">
-        <p className="eyebrow text-brand-700">{p.statusAvailable}</p>
+        <p className="eyebrow text-accent-text">{p.statusAvailable}</p>
         <h2 id="offre" className="mt-3 text-3xl font-bold sm:text-4xl">{p.includedTitle}</h2>
         <p className="mt-3 max-w-2xl text-stone-600">{p.includedLead}</p>
         <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
           {p.included.map((f) => (
             <article key={f.id} className="bg-white p-6">
-              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-accent-text">
                 <IconFor id={f.id} />
               </span>
               <h3 className="mt-4 font-semibold">{f.title}</h3>
@@ -73,7 +73,7 @@ export function Providers() {
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {p.steps.map((st, i) => (
             <li key={st.title} className="flex gap-4">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 font-mono text-sm font-semibold text-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent font-mono text-sm font-semibold text-on-accent">
                 {i + 1}
               </span>
               <div>
@@ -91,10 +91,10 @@ export function Providers() {
             <h2 id="contact-title" className="text-3xl font-bold text-white sm:text-4xl">{p.form.title}</h2>
             <p className="mt-4 leading-relaxed">{p.form.lead}</p>
             <p className="mt-8 flex items-start gap-3 text-sm">
-              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               <span>
                 {p.form.directNote}{' '}
-                <a href={`mailto:${config.contactEmail}`} className="font-semibold text-white underline hover:text-mint">
+                <a href={`mailto:${config.contactEmail}`} className="font-semibold text-white underline hover:text-accent">
                   {config.contactEmail}
                 </a>
                 .

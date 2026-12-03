@@ -53,7 +53,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE !== 'false' : production,
     sessionTtlHours: Number(env.SESSION_TTL_HOURS ?? 12),
     smtpUrl: env.SMTP_URL,
-    mailFrom: env.MAIL_FROM ?? 'GSM Cloud <console@localhost>',
+    mailFrom: env.MAIL_FROM ?? 'Navirack Cloud <console@localhost>',
     mailOutbox: env.MAIL_OUTBOX ?? './.data/outbox',
     webDist: env.WEB_DIST ?? new URL('../../web/dist', import.meta.url).pathname,
     licencePublicKeys: parseKeys(env.LICENCE_PUBLIC_KEYS),

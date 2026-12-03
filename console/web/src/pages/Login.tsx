@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { browserSupportsWebAuthn, startAuthentication } from '@simplewebauthn/browser';
-import { Gauge, KeyRound } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { ApiError, post, queryClient } from '../api';
 import { ErrorBox } from '../components/ui';
 
@@ -72,15 +72,13 @@ export function LoginPage({ resume }: { resume?: { email: string; methods: strin
 
   const stepNo = step === 'email' ? 1 : step === 'code' ? 2 : 3;
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-brand-950 via-brand-900 to-brand-800 p-4">
+    <div className="flex min-h-screen items-center justify-center bg-shell p-4">
       <main className="w-full max-w-sm">
-        <form className="card space-y-4 p-6 shadow-xl" onSubmit={(e) => { e.preventDefault(); submit(); }} aria-describedby="login-step">
-          <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand-600 text-white"><Gauge className="h-5 w-5" aria-hidden /></div>
-            <div>
-              <h1 className="text-base font-semibold">GSM Cloud — Console</h1>
-              <p className="text-xs text-stone-500">Accès réservé à l'équipe d'exploitation</p>
-            </div>
+        <form className="card space-y-4 border-transparent p-6 shadow-pop" onSubmit={(e) => { e.preventDefault(); submit(); }} aria-describedby="login-step">
+          <div>
+            <img src="/brand/navirack-proue-logo-clair.svg" alt="" className="mb-3 h-9 w-auto" />
+            <h1 className="text-lg font-semibold">Navirack Cloud — Console</h1>
+            <p className="text-sm text-stone-500">Accès réservé à l'équipe d'exploitation</p>
           </div>
           <ol className="flex gap-1" aria-label="Étapes de connexion">
             {['Adresse e-mail', 'Code reçu', 'Second facteur'].map((l, i) => (
@@ -141,7 +139,7 @@ export function LoginPage({ resume }: { resume?: { email: string; methods: strin
             </div>
           )}
         </form>
-        <p className="mt-3 text-center text-xs text-brand-100/80">Toutes les actions sont enregistrées dans le journal d'audit.</p>
+        <p className="mt-3 text-center text-xs text-shell-muted">Toutes les actions sont enregistrées dans le journal d'audit.</p>
       </main>
     </div>
   );

@@ -7,11 +7,11 @@ import { fmtDate, fmtDateTime, money, utc } from '../format';
 // ---------- statuses: icon + label + colour, so colour is never the only signal ----------
 type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'muted';
 const TONE: Record<Tone, [string, typeof CheckCircle2]> = {
-  ok: ['bg-emerald-50 text-emerald-800 ring-emerald-200', CheckCircle2],
-  warn: ['bg-amber-50 text-amber-900 ring-amber-200', AlertTriangle],
-  bad: ['bg-red-50 text-red-800 ring-red-200', XCircle],
-  info: ['bg-sky-50 text-sky-800 ring-sky-200', Clock],
-  muted: ['bg-stone-100 text-stone-600 ring-stone-200', MinusCircle],
+  ok: ['text-emerald-700 border-emerald-700/45', CheckCircle2],
+  warn: ['text-amber-700 border-amber-700/45', AlertTriangle],
+  bad: ['text-red-700 border-red-700/45', XCircle],
+  info: ['text-sky-700 border-sky-700/45', Clock],
+  muted: ['text-stone-600 border-stone-300', MinusCircle],
 };
 const STATUS: Record<string, [string, Tone]> = {
   // customers / subscriptions
@@ -34,8 +34,8 @@ export function Status({ value, label }: { value: string; label?: string }) {
   const [text, tone] = STATUS[value] ?? [value, 'muted' as Tone];
   const [cls, Icon] = TONE[tone];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${cls}`}>
-      <Icon className="h-3 w-3 shrink-0" aria-hidden />{label ?? text}
+    <span className={`inline-flex items-center gap-1 rounded-sm border bg-surface py-px pr-2 pl-1.5 text-xs font-semibold whitespace-nowrap ${cls}`}>
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{label ?? text}
     </span>
   );
 }
@@ -53,7 +53,7 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-500">{children}</div>;
+  return <div className="rounded-lg border border-dashed border-stone-300 bg-surface/60 p-6 text-center text-sm text-stone-500">{children}</div>;
 }
 
 export function Loading({ label = 'Chargement' }: { label?: string }) {
@@ -119,7 +119,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed right-4 bottom-4 left-4 z-[60] flex flex-col items-end gap-2 sm:left-auto" aria-live="polite" role="status">
         {toasts.map((t) => (
-          <div key={t.id} className={`pointer-events-auto rounded-md px-3.5 py-2 text-sm shadow-lg ${t.tone === 'ok' ? 'bg-stone-900 text-white' : 'bg-red-700 text-white'}`}>{t.text}</div>
+          <div key={t.id} className={`pointer-events-auto rounded-md px-3.5 py-2 text-sm shadow-lg ${t.tone === 'ok' ? 'bg-inverse text-on-inverse' : 'bg-red-700 text-on-status'}`}>{t.text}</div>
         ))}
       </div>
     </ToastCtx.Provider>
@@ -140,7 +140,7 @@ export function Modal({ open, onClose, title, children, wide, footer }: {
   return (
     <dialog ref={ref} aria-labelledby={titleId} onClose={onClose} onCancel={(e) => { e.preventDefault(); onClose(); }}
       onClick={(e) => { if (e.target === ref.current) onClose(); }}
-      className={`w-[calc(100%-2rem)] ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-lg border border-stone-200 bg-white p-0 text-stone-900 shadow-xl`}>
+      className={`w-[calc(100%-2rem)] ${wide ? 'max-w-2xl' : 'max-w-lg'} rounded-lg border border-stone-200 bg-surface p-0 text-stone-900 shadow-xl`}>
       {open && (
         <div className="max-h-[85vh] overflow-y-auto p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
@@ -223,7 +223,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, sort, order, onSort,
                 <th key={c.key} scope="col" className={`th ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''}`}
                   aria-sort={active ? (order === 'asc' ? 'ascending' : 'descending') : undefined}>
                   {c.sort && onSort ? (
-                    <button type="button" onClick={() => onSort(c.sort!)} className={`inline-flex items-center gap-1 rounded uppercase hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'text-stone-800' : ''}`}>
+                    <button type="button" onClick={() => onSort(c.sort!)} className={`inline-flex items-center gap-1 rounded hover:text-stone-800 focus-visible:outline-2 focus-visible:outline-brand-500 ${active ? 'text-stone-800' : ''}`}>
                       {c.header}<Icon className={`h-3 w-3 ${active ? '' : 'opacity-40'}`} aria-hidden />
                     </button>
                   ) : c.header}

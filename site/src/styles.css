@@ -1,24 +1,111 @@
+@import '@fontsource/bai-jamjuree/600.css';
+@import '@fontsource-variable/gantari/wght.css';
+@import '@fontsource-variable/azeret-mono/wght.css';
 @import 'tailwindcss';
 
+/* Navirack — charte « Wax de Treichville », mêmes jetons que le panneau (gsm-server, apps/web/src/index.css). */
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'Noto Sans', sans-serif;
-  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, Consolas,
-    'Liberation Mono', monospace;
+  --font-sans: "Gantari Variable", "Gantari", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bai Jamjuree", "Gantari Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Azeret Mono Variable", "Azeret Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-brand-50: #eef6f3;
-  --color-brand-100: #d6ebe3;
-  --color-brand-200: #acd6c7;
-  --color-brand-300: #7dbea8;
-  --color-brand-400: #4aa386;
-  --color-brand-500: #1f8a6a;
-  --color-brand-600: #17735a;
-  --color-brand-700: #115a46;
-  --color-brand-800: #0d4536;
-  --color-brand-900: #0a3329;
-  --color-brand-950: #05201a;
+  --radius-sm: 6px;   /* badges */
+  --radius-md: 10px;  /* boutons, champs */
+  --radius-lg: 10px;  /* entrées de menu */
+  --radius-xl: 14px;  /* cartes, panneaux */
 
-  --color-mint: #9be3c5;
+  --color-stone-50: #F6F7FB;
+  --color-stone-100: #EEF0F7;
+  --color-stone-200: #DADDEB;
+  --color-stone-300: #C5C9DD;
+  --color-stone-400: #989DB6;
+  --color-stone-500: #646A87;
+  --color-stone-600: #565C7D;
+  --color-stone-700: #3F4568;
+  --color-stone-800: #282C52;
+  --color-stone-900: #1A1D45;
+  --color-stone-950: #12153A;
+
+  --color-emerald-50: #EDFDF8;
+  --color-emerald-100: #D2FAEE;
+  --color-emerald-200: #A9F3DE;
+  --color-emerald-300: #6CE9CB;
+  --color-emerald-400: #11D5B2;
+  --color-emerald-500: #18BD9E;
+  --color-emerald-600: #0C9D83;
+  --color-emerald-700: #09816B;
+  --color-emerald-800: #126655;
+  --color-emerald-900: #165345;
+  --color-emerald-950: #0A2E26;
+
+  --color-amber-50: #FEFAF0;
+  --color-amber-100: #FAF1D6;
+  --color-amber-200: #F5E2AB;
+  --color-amber-300: #ECD081;
+  --color-amber-400: #DCBD62;
+  --color-amber-500: #C7A84D;
+  --color-amber-600: #A1842C;
+  --color-amber-700: #796006;
+  --color-amber-800: #614D07;
+  --color-amber-900: #50400E;
+  --color-amber-950: #2D2305;
+
+  --color-red-50: #F9F2F3;
+  --color-red-100: #F3E1E4;
+  --color-red-200: #EAC9CF;
+  --color-red-300: #DDA4AF;
+  --color-red-400: #CB7086;
+  --color-red-500: #BC4E6D;
+  --color-red-600: #A63658;
+  --color-red-700: #832543;
+  --color-red-800: #6C2238;
+  --color-red-900: #5A2031;
+  --color-red-950: #311019;
+
+  --color-sky-50: #F1F7FF;
+  --color-sky-100: #E2EDFF;
+  --color-sky-200: #C4DBFF;
+  --color-sky-300: #99BFFD;
+  --color-sky-400: #659FFF;
+  --color-sky-500: #3B85FE;
+  --color-sky-600: #1A62D3;
+  --color-sky-700: #0A46A2;
+  --color-sky-800: #0F3C85;
+  --color-sky-900: #11346D;
+  --color-sky-950: #0A2249;
+
+
+  /* Coque : menu latéral et barre du haut (le 30 %). */
+  --color-shell: #252C6B;
+  --color-shell-ink: #FFFFFF;
+  --color-shell-muted: #B9BEE6;
+  --color-shell-line: rgb(255 255 255 / 0.12);
+
+  --color-line-strong: #767DA4;  /* bordure des champs : 3:1 sur blanc et sur coton */
+  --color-focus: #1A1D45;
+
+  --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-pop: 0 8px 24px rgb(26 29 69 / 0.16);  /* ce qui flotte : menus, fenêtres. Les cartes n'ont pas d'ombre. */
+
+  /* Site : brand = échelle indigo (aplats sombres, icônes), autour de l'indigo wax #252C6B (700). */
+  --color-brand-50: #EEF0FA;
+  --color-brand-100: #D9DCF2;
+  --color-brand-200: #B9BEE6;
+  --color-brand-300: #959CD6;
+  --color-brand-400: #6B73BF;
+  --color-brand-500: #4A52A3;
+  --color-brand-600: #353D88;
+  --color-brand-700: #252C6B;
+  --color-brand-800: #1E2459;
+  --color-brand-900: #181D49;
+  --color-brand-950: #12153A;
+
+  /* Safran : l'action (10 %). accent-text = safran lisible en texte sur fond clair. */
+  --color-accent: #F4A300;
+  --color-accent-hover: #FFB52E;
+  --color-on-accent: #1A1D45;
+  --color-accent-text: #94540A;
 }
 
 @layer base {
@@ -34,6 +121,8 @@
   h2,
   h3 {
     @apply text-stone-900;
+    font-family: var(--font-display);
+    font-weight: 600;
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
@@ -41,7 +130,7 @@
     text-wrap: pretty;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-brand-500;
+    @apply outline-2 outline-offset-2 outline-accent;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -61,22 +150,22 @@
   @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
 }
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition-[background-color,border-color,color,transform] duration-150 ease-out-quick;
 }
 @utility btn-primary {
-  @apply btn bg-brand-600 text-white shadow-sm hover:bg-brand-700;
+  @apply btn bg-accent text-on-accent hover:bg-accent-hover active:scale-[.97] motion-reduce:active:scale-100;
 }
 @utility btn-light {
-  @apply btn bg-mint text-brand-950 hover:bg-white;
+  @apply btn bg-accent text-on-accent hover:bg-accent-hover active:scale-[.97] motion-reduce:active:scale-100;
 }
 @utility btn-ghost-dark {
   @apply btn border border-white/20 text-white hover:border-white/50 hover:bg-white/5;
 }
 @utility btn-secondary {
-  @apply btn border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-100;
+  @apply btn border border-line-strong/60 bg-white text-stone-800 hover:bg-stone-50;
 }
 @utility eyebrow {
-  @apply font-mono text-xs font-medium uppercase tracking-[0.14em];
+  @apply text-sm font-semibold;
 }
 /* Quadrillage discret des zones sombres (pur CSS, aucune image). */
 @utility grid-lines {

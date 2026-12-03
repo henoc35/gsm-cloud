@@ -59,4 +59,4 @@ export function verifyTotp(secret: string, code: string, now = Date.now(), lastS
   return null;
 }
 export const otpauthUrl = (email: string, secret: string) =>
-  `otpauth://totp/GSM%20Cloud:${encodeURIComponent(email)}?secret=${secret}&issuer=GSM%20Cloud&algorithm=SHA1&digits=6&period=30`;
+  `otpauth://totp/Navirack%20Cloud:${encodeURIComponent(email)}?secret=${secret}&issuer=Navirack%20Cloud&algorithm=SHA1&digits=6&period=30`;

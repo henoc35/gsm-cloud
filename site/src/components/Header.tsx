@@ -32,7 +32,7 @@ export function Header() {
   );
 
   return (
-    <header className="border-b border-white/10 bg-stone-950">
+    <header className="border-b border-white/10 bg-brand-700">
       <a
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-stone-900"
@@ -68,7 +68,7 @@ export function Header() {
             <Menu className="h-4 w-4" aria-hidden="true" />
             {t.nav.menu}
           </summary>
-          <div className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-white/10 bg-stone-900 p-2 shadow-2xl">
+          <div className="absolute right-0 z-40 mt-2 w-64 rounded-xl border border-white/10 bg-brand-800 p-2 shadow-pop">
             <nav aria-label={t.nav.main} className="flex flex-col">
               {links.map((l) => (
                 <a key={l.id} href={pathFor(l.id, lang)} className={linkCls(l.id)} aria-current={page === l.id ? 'page' : undefined}>
