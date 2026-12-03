@@ -3,7 +3,7 @@ import { config } from '../config';
 import { useI18n } from '../i18n/context';
 import { pathFor } from '../routes';
 
-/** Textes et réglages lus par src/contact-form.ts (script chargé uniquement sur cette page). */
+/** Texts and settings read by src/contact-form.ts (script loaded on this page only). */
 export interface ContactFormData {
   endpoint: string;
   email: string;
@@ -65,9 +65,9 @@ function Field({
 }
 
 /**
- * Formulaire de contact « Hébergeurs ». Prérendu en HTML : il fonctionne sans JavaScript
- * (validation native du navigateur ; envoi vers contactEndpoint, ou mailto: si l'adresse est vide).
- * src/contact-form.ts ajoute les messages d'erreur accessibles et l'envoi sans changer de page.
+ * Hosting providers contact form. Prerendered as HTML: it works without JavaScript
+ * (native browser validation; posts to contactEndpoint, or mailto: when the address is empty).
+ * src/contact-form.ts adds accessible error messages and sending without leaving the page.
  */
 export function ContactForm() {
   const { t, lang } = useI18n();
@@ -139,7 +139,7 @@ export function ContactForm() {
         </Field>
       </div>
 
-      {/* Champ piège contre les robots : invisible et hors de l'ordre de tabulation. */}
+      {/* Honeypot field against bots: invisible and out of the tab order. */}
       <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true">
         <label htmlFor="cf-website">{f.honeypot}</label>
         <input id="cf-website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />

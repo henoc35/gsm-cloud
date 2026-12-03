@@ -3,7 +3,7 @@ import { config, signupUrl } from '../config';
 import { useI18n } from '../i18n/context';
 import { pathFor } from '../routes';
 
-/** Cartes des éditions. `withProviders` ajoute la troisième carte « Hébergeurs » (page Tarifs). */
+/** Edition cards. `withProviders` adds the third "hosting providers" card (Pricing page). */
 export function EditionCards({ withProviders = false }: { withProviders?: boolean }) {
   const { t, lang } = useI18n();
   const e = t.editions;

@@ -1,6 +1,6 @@
 import { islands } from '../islands/registry';
 
-/** Rendu serveur d'un îlot : le HTML est prérendu, les props sont sérialisées pour l'hydratation. */
+/** Server render of an island: the HTML is prerendered, props are serialised for hydration. */
 export function Island<P extends object>({ name, props, className }: { name: keyof typeof islands & string; props: P; className?: string }) {
   const Comp = islands[name];
   return (

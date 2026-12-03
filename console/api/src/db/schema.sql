@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS plans (
   currency           TEXT NOT NULL DEFAULT 'USD',
   interval           TEXT NOT NULL DEFAULT 'month' CHECK (interval IN ('month','year')),
   active             BOOLEAN NOT NULL DEFAULT TRUE,
-  edition            TEXT NOT NULL DEFAULT 'cloud' CHECK (edition IN ('cloud','hebergeurs')),
+  edition            TEXT NOT NULL DEFAULT 'cloud' CHECK (edition IN ('cloud','hosting')),
   created_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, currency, interval, edition)
@@ -325,7 +325,7 @@ CREATE TABLE IF NOT EXISTS licences (
   licence_id       TEXT NOT NULL UNIQUE,
   licensee         TEXT NOT NULL,
   customer_id      INTEGER REFERENCES customers(id) ON DELETE SET NULL,
-  edition          TEXT NOT NULL DEFAULT 'hebergeurs',
+  edition          TEXT NOT NULL DEFAULT 'hosting',
   max_servers      INTEGER NOT NULL CHECK (max_servers >= 1),
   features         TEXT[] NOT NULL DEFAULT '{}',
   months           INTEGER NOT NULL,
@@ -377,3 +377,9 @@ CREATE TABLE IF NOT EXISTS settings (
   value      JSONB NOT NULL,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- ---------------------------------------------------------------- schema 2: the hosting edition id became "hosting" (was "hebergeurs")
+ALTER TABLE plans DROP CONSTRAINT IF EXISTS plans_edition_check;
+UPDATE plans SET edition='hosting' WHERE edition='hebergeurs';
+ALTER TABLE plans ADD CONSTRAINT plans_edition_check CHECK (edition IN ('cloud','hosting'));
+ALTER TABLE licences ALTER COLUMN edition SET DEFAULT 'hosting';
+UPDATE licences SET edition='hosting', request_json=replace(request_json, '"edition":"hebergeurs"', '"edition":"hosting"') WHERE edition='hebergeurs';

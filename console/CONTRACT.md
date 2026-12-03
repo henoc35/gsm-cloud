@@ -91,7 +91,7 @@ credit_balance_cents (in the customer's currency), credit_balance: [{currency, c
 | POST | /api/customers/:id/credit | `{amount_cents > 0, currency, reason}` → 201 `{id, amount_cents, currency, reason, created_at, balance_cents}`. The balance is applied to the next invoices in that currency |
 
 ## Plans & subscriptions
-Plan = `{ id, code, name, base_cents, included_servers, extra_server_cents, currency, interval: "month"|"year", active, edition: "cloud"|"hebergeurs" }`
+Plan = `{ id, code, name, base_cents, included_servers, extra_server_cents, currency, interval: "month"|"year", active, edition: "cloud"|"hosting" }`
 Seed: `cloud-standard` = 1000 cents, 3 servers included, 199 cents per extra server, USD, monthly.
 Amount of a period = `base_cents + max(0, servers - included_servers) × extra_server_cents`.
 
@@ -157,7 +157,7 @@ Auth: `Authorization: Bearer gsmp_<panel id>_<secret>` (401 `invalid_panel_token
 | POST | /api/ingest/impersonation/redeem | `{token}` → `{customer_id, customer_email, staff: {name, email}, reason, read_only}`; 401 `invalid_link` (bad MAC or another panel), 409 `link_used` / `link_expired` |
 
 ## Hosting-provider licences (Hébergeurs edition)
-Licence = `{ id, licence_id, licensee, customer_id|null, edition: "hebergeurs", max_servers, features: [], issued_at, expires_at,
+Licence = `{ id, licence_id, licensee, customer_id|null, edition: "hosting", max_servers, features: [], issued_at, expires_at,
 status: "pending"|"active"|"expired"|"revoked", servers_reported|null, kid, has_file, revoked_at, revoke_reason, created_at }`
 (`pending` = request created, signed file not yet uploaded; `issued_at` null until then)
 

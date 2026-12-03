@@ -2,7 +2,7 @@ import { TriangleAlert } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { useI18n } from '../i18n/context';
 
-/** Mentions légales / confidentialité : structure seulement, AUCUN texte juridique inventé. */
+/** Legal notice / privacy: structure only, NO invented legal text. */
 export function Placeholder({ kind }: { kind: 'legal' | 'privacy' }) {
   const { t } = useI18n();
   const d = t[kind];

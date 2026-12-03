@@ -6,7 +6,7 @@ import { PageHeader } from '../components/PageHeader';
 import { useI18n } from '../i18n/context';
 import { pathFor } from '../routes';
 
-/** Offre pour les hébergeurs, registrars et opérateurs multi-serveurs, avec formulaire de contact. */
+/** Offer for hosting providers, registrars and multi-server operators, with a contact form. */
 export function Providers() {
   const { t, lang } = useI18n();
   const p = t.providers;

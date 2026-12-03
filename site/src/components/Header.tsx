@@ -62,7 +62,7 @@ export function Header() {
           </a>
         </div>
 
-        {/* Menu mobile : <details> fonctionne même sans JavaScript. */}
+        {/* Mobile menu: <details> works even without JavaScript. */}
         <details className="group relative lg:hidden">
           <summary className="flex cursor-pointer list-none items-center gap-2 rounded-md border border-white/15 px-3 py-2 text-sm font-medium text-white [&::-webkit-details-marker]:hidden">
             <Menu className="h-4 w-4" aria-hidden="true" />

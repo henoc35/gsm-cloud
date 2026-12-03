@@ -1,8 +1,8 @@
 import { config } from '../config';
 
 /**
- * Logo Navirack : la proue (un voilier dont la coque est faite de trois serveurs) et le mot « navirack ».
- * Fichiers de la charte, servis depuis public/brand : version sombre (blanc et safran) sur l'indigo, claire ailleurs.
+ * Navirack logo: the bow (a sailboat whose hull is made of three servers) and the word "navirack".
+ * Brand files served from public/brand: dark version (white and saffron) on indigo, light elsewhere.
  */
 export function Logo({ dark = false }: { dark?: boolean }) {
   return (

@@ -10,15 +10,15 @@ export interface PriceCalculatorProps {
   result: string;
   included: string;
   extraNone: string;
-  /** « {n} » est remplacé par le nombre de serveurs supplémentaires. */
+  /** "{n}" is replaced by the number of extra servers. */
   extraSome: string;
   taxNote: string;
 }
 
-/** Îlot interactif : seul composant de la page Tarifs hydraté par React. */
+/** Interactive island: the only component of the Pricing page hydrated by React. */
 export function PriceCalculator(p: PriceCalculatorProps) {
   const [servers, setServers] = useState<number>(config.pricing.includedServers);
-  // Identifiant fixe (pas useId) : l'îlot est hydraté hors de l'arbre rendu au build.
+  // Fixed id (not useId): the island is hydrated outside the tree rendered at build time.
   const id = 'cloud-servers';
   const extra = Math.max(0, servers - config.pricing.includedServers);
   return (

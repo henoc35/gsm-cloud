@@ -4,7 +4,7 @@ import {
   Container, LifeBuoy, LayoutGrid, Database, Earth, BadgeCheck, type LucideIcon,
 } from 'lucide-react';
 
-/** Icône associée à chaque groupe / principe (clé = id dans les dictionnaires). */
+/** Icon of each group / principle (key = id in the dictionaries). */
 export const icons: Record<string, LucideIcon> = {
   sites: Layers,
   runtimes: Code2,
@@ -26,7 +26,7 @@ export const icons: Record<string, LucideIcon> = {
   detect: ShieldCheck,
   audit: Archive,
   light: Feather,
-  // Page « Hébergeurs »
+  // Hosting providers page
   license: Building2,
   whitelabel: Palette,
   provisioning: Plug,
