@@ -25,6 +25,22 @@ describe('health and migrations', () => {
     ]);
     await db.close();
   });
+
+  it('renames the old "hebergeurs" edition to "hosting" (schema 1 to 2)', async () => {
+    const db = await openDb('pglite:memory');
+    await migrate(db);
+    // As written by schema 1.
+    await db.query(`ALTER TABLE plans DROP CONSTRAINT plans_edition_check`);
+    await db.query(`ALTER TABLE plans ADD CONSTRAINT plans_edition_check CHECK (edition IN ('cloud','hebergeurs'))`);
+    await db.query(`INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, edition) VALUES ('hp', 'HP', 9900, 5, 900, 'hebergeurs')`);
+    await db.query(`INSERT INTO licences (licence_id, licensee, edition, max_servers, months, request_json, expires_at) VALUES ('L-1', 'X', 'hebergeurs', 1, 1, '{"edition":"hebergeurs"}', now())`);
+    await db.query(`UPDATE console_meta SET value='1' WHERE key='schema_version'`);
+    expect(await migrate(db)).toEqual({ from: 1, to: SCHEMA_VERSION });
+    expect((await db.query(`SELECT edition FROM plans WHERE code='hp'`)).rows[0].edition).toBe('hosting');
+    expect((await db.query(`SELECT edition, request_json FROM licences`)).rows[0]).toEqual({ edition: 'hosting', request_json: '{"edition":"hosting"}' });
+    await expect(db.query(`INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, edition) VALUES ('x', 'X', 1, 1, 1, 'hebergeurs')`)).rejects.toThrow();
+    await db.close();
+  });
 });
 
 describe('servers, panels and heartbeats', () => {

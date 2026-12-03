@@ -30,7 +30,7 @@ const PLANS = [
   { id: 1, code: 'cloud-standard', name: 'Cloud Standard', base_cents: 1000, included_servers: 3, extra_server_cents: 199, currency: 'USD', interval: 'month', active: true, edition: 'cloud' },
   { id: 2, code: 'cloud-pro', name: 'Cloud Pro', base_cents: 2900, included_servers: 10, extra_server_cents: 149, currency: 'USD', interval: 'month', active: true, edition: 'cloud' },
   { id: 3, code: 'cloud-standard-xof', name: 'Cloud Standard (F CFA)', base_cents: 650000, included_servers: 3, extra_server_cents: 120000, currency: 'XOF', interval: 'month', active: true, edition: 'cloud' },
-  { id: 4, code: 'hebergeurs', name: 'Hébergeurs', base_cents: 9900, included_servers: 5, extra_server_cents: 900, currency: 'USD', interval: 'month', active: true, edition: 'hebergeurs' },
+  { id: 4, code: 'hosting', name: 'Hébergeurs', base_cents: 9900, included_servers: 5, extra_server_cents: 900, currency: 'USD', interval: 'month', active: true, edition: 'hosting' },
 ];
 
 const FIRST = ['Aminata', 'Yao', 'Fatou', 'Ibrahim', 'Adjoua', 'Moussa', 'Christelle', 'Serge', 'Nadia', 'Kouadio', 'Mariame', 'Olivier', 'Aïcha', 'Paul', 'Grâce', 'Salif'];
@@ -126,10 +126,10 @@ for (let i = 1; i <= 137; i++) {
 Object.assign(customers[0], { email: 'aminata.diallo@agence-lagune.ci', name: 'Aminata Diallo', company: 'Agence Lagune', country: 'CI', tags: ['agence', 'vip'] });
 
 const licences: any[] = [
-  { id: 1, licence_id: 'L-2026-03-11-a1b2c3', licensee: 'Yamou Hosting SARL', customer_id: 'cus_1010', edition: 'hebergeurs', max_servers: 10, features: ['resellers', 'white-label', 'provisioning'], issued_at: daysAgo(260), expires_at: iso(NOW + 105 * DAY), status: 'active', servers_reported: 7, has_file: true },
-  { id: 2, licence_id: 'L-2026-06-02-9f8e7d', licensee: 'Sahel Cloud SA', customer_id: null, edition: 'hebergeurs', max_servers: 3, features: ['resellers', 'white-label'], issued_at: daysAgo(180), expires_at: iso(NOW + 12 * DAY), status: 'active', servers_reported: 4, has_file: true },
-  { id: 3, licence_id: 'L-2025-10-20-44aa01', licensee: 'Ebène Hébergement', customer_id: null, edition: 'hebergeurs', max_servers: 5, features: ['resellers'], issued_at: daysAgo(400), expires_at: daysAgo(35), status: 'expired', servers_reported: 2, has_file: true },
-  { id: 4, licence_id: 'L-2026-11-28-c0ffee', licensee: 'Plateau Datacenter', customer_id: 'cus_1022', edition: 'hebergeurs', max_servers: 20, features: ['resellers', 'white-label', 'provisioning'], issued_at: null, expires_at: iso(NOW + 365 * DAY), status: 'pending', servers_reported: null, has_file: false },
+  { id: 1, licence_id: 'L-2026-03-11-a1b2c3', licensee: 'Yamou Hosting SARL', customer_id: 'cus_1010', edition: 'hosting', max_servers: 10, features: ['resellers', 'white-label', 'provisioning'], issued_at: daysAgo(260), expires_at: iso(NOW + 105 * DAY), status: 'active', servers_reported: 7, has_file: true },
+  { id: 2, licence_id: 'L-2026-06-02-9f8e7d', licensee: 'Sahel Cloud SA', customer_id: null, edition: 'hosting', max_servers: 3, features: ['resellers', 'white-label'], issued_at: daysAgo(180), expires_at: iso(NOW + 12 * DAY), status: 'active', servers_reported: 4, has_file: true },
+  { id: 3, licence_id: 'L-2025-10-20-44aa01', licensee: 'Ebène Hébergement', customer_id: null, edition: 'hosting', max_servers: 5, features: ['resellers'], issued_at: daysAgo(400), expires_at: daysAgo(35), status: 'expired', servers_reported: 2, has_file: true },
+  { id: 4, licence_id: 'L-2026-11-28-c0ffee', licensee: 'Plateau Datacenter', customer_id: 'cus_1022', edition: 'hosting', max_servers: 20, features: ['resellers', 'white-label', 'provisioning'], issued_at: null, expires_at: iso(NOW + 365 * DAY), status: 'pending', servers_reported: null, has_file: false },
 ];
 const alerts: any[] = [
   ...payments.filter((p) => p.status === 'failed').slice(0, 6).map((p, k) => ({ id: 100 + k, level: 'warning', kind: 'payment_failed', message: `Paiement de ${p.customer.company ?? p.customer.name} échoué : ${p.failure_reason}`, target: `invoice:${p.invoice_id}`, created_at: p.created_at, resolved_at: null })),
@@ -153,9 +153,9 @@ function requestFor(l: any) {
   const sh = (v: string) => `'${v.replace(/'/g, `'\\''`)}'`;
   return {
     format: 'gsm-licence-request-1',
-    payload: { v: 1, id: l.licence_id, licensee: l.licensee, edition: 'hebergeurs', max_servers: l.max_servers, features: l.features, issued_at: iso(NOW), expires_at: l.expires_at },
+    payload: { v: 1, id: l.licence_id, licensee: l.licensee, edition: 'hosting', max_servers: l.max_servers, features: l.features, issued_at: iso(NOW), expires_at: l.expires_at },
     note: 'Demande NON signée. Signez-la hors ligne avec gsm-pro/tools/gsm-licence.mjs (la date d\'émission sera celle de la signature), puis déposez le fichier signé dans la console.',
-    sign_command: `node tools/gsm-licence.mjs sign --key <kid>.private.pem --kid <kid> --licensee ${sh(l.licensee)} --max-servers ${l.max_servers} --expires ${l.expires_at} --features ${l.features.join(',')} --edition hebergeurs --id ${l.licence_id} --out licence-${l.licence_id}.json`,
+    sign_command: `node tools/gsm-licence.mjs sign --key <kid>.private.pem --kid <kid> --licensee ${sh(l.licensee)} --max-servers ${l.max_servers} --expires ${l.expires_at} --features ${l.features.join(',')} --edition hosting --id ${l.licence_id} --out licence-${l.licence_id}.json`,
   };
 }
 
@@ -391,7 +391,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (path === '/licences' && method === 'POST') {
     if (!body.licensee || !(body.max_servers >= 1)) return err(res, 422, 'Titulaire et nombre de serveurs obligatoires.', 'invalid');
     const lid = `L-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(16).slice(2, 8)}`;
-    const l: any = { id: licences.length + 1, licence_id: lid, licensee: body.licensee, customer_id: body.customer_id ?? null, edition: 'hebergeurs', max_servers: body.max_servers, features: body.features ?? [], issued_at: null, expires_at: iso(Date.now() + (body.months ?? 12) * 30 * DAY), status: 'pending', servers_reported: null, has_file: false };
+    const l: any = { id: licences.length + 1, licence_id: lid, licensee: body.licensee, customer_id: body.customer_id ?? null, edition: 'hosting', max_servers: body.max_servers, features: body.features ?? [], issued_at: null, expires_at: iso(Date.now() + (body.months ?? 12) * 30 * DAY), status: 'pending', servers_reported: null, has_file: false };
     l.request = requestFor(l);
     licences.unshift(l); log(sess, 'licence.request', lid, body);
     return send(res, 201, l);

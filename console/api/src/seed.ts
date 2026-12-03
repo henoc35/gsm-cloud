@@ -1,7 +1,7 @@
 /**
  * npm run seed            → creates the first owner from CONSOLE_OWNER_EMAIL (and CONSOLE_OWNER_NAME)
  * npm run seed -- --demo  → also adds demonstration data (refused in production unless CONSOLE_ALLOW_DEMO=1).
- * Demo rows are flagged is_demo, tagged "démo", and use addresses under demo.example (reserved domain).
+ * Demo rows are flagged is_demo, tagged "demo", and use addresses under demo.example (reserved domain).
  */
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -141,7 +141,7 @@ export async function seedDemo(db: Db, now = new Date()) {
   const hoster = (await db.query(`SELECT id FROM customers WHERE email='yapi-hebergement@demo.example'`)).rows[0];
   const issued = new Date(now.getTime() - 10 * DAY);
   const expires = new Date(now.getTime() + 21 * DAY);
-  const payload = { v: 1, id: `L-${now.getUTCFullYear()}-DEMO`, licensee: 'Yapi Hébergement (démo)', edition: 'hebergeurs', max_servers: 5, features: ['resellers', 'white-label', 'provisioning'], issued_at: issued.toISOString(), expires_at: expires.toISOString() };
+  const payload = { v: 1, id: `L-${now.getUTCFullYear()}-DEMO`, licensee: 'Yapi Hébergement (démo)', edition: 'hosting', max_servers: 5, features: ['resellers', 'white-label', 'provisioning'], issued_at: issued.toISOString(), expires_at: expires.toISOString() };
   const { privateKey } = generateKeyPairSync('ed25519');
   const p64 = Buffer.from(JSON.stringify(payload)).toString('base64url');
   const file = JSON.stringify({ format: LICENCE_FORMAT, kid: 'demo', payload: p64, signature: sign(null, Buffer.from(`${LICENCE_FORMAT}.${p64}`, 'ascii'), privateKey).toString('base64url') }, null, 2);

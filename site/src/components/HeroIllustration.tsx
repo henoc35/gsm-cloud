@@ -1,6 +1,6 @@
 import { useI18n } from '../i18n/context';
 
-/** Schéma « serveurs → panneau », en SVG pur (aucune image à télécharger). */
+/** "servers → panel" diagram, in plain SVG (no image to download). */
 export function HeroIllustration() {
   const { t } = useI18n();
   const servers = [

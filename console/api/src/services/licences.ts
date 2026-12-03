@@ -1,5 +1,5 @@
 /**
- * Licences of the "Hébergeurs" edition. The console prepares an unsigned request whose payload is exactly the
+ * Licences of the "hosting" edition. The console prepares an unsigned request whose payload is exactly the
  * one gsm-pro's tools/gsm-licence.mjs signs (LicencePayload of the core's apps/api/src/extensions/licence.ts):
  *   { v: 1, id, licensee, edition, max_servers, features, issued_at, expires_at }
  * The signed file is { format: "gsm-licence-1", kid, payload: base64url(JSON), signature: base64url(Ed25519) };
@@ -71,7 +71,7 @@ const sh = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 /** Unsigned request handed to the offline signer, with the matching gsm-licence.mjs command line. */
 export function buildRequest(p: { id: string; licensee: string; max_servers: number; features: string[]; issued_at: Date; expires_at: Date }) {
   const payload: LicencePayload = {
-    v: 1, id: p.id, licensee: p.licensee, edition: 'hebergeurs', max_servers: p.max_servers, features: p.features,
+    v: 1, id: p.id, licensee: p.licensee, edition: 'hosting', max_servers: p.max_servers, features: p.features,
     issued_at: p.issued_at.toISOString(), expires_at: p.expires_at.toISOString(),
   };
   return {
@@ -79,7 +79,7 @@ export function buildRequest(p: { id: string; licensee: string; max_servers: num
     payload,
     note: 'Demande NON signée. Signez-la hors ligne avec gsm-pro/tools/gsm-licence.mjs (la date d\'émission sera celle de la signature), puis déposez le fichier signé dans la console.',
     sign_command: `node tools/gsm-licence.mjs sign --key <kid>.private.pem --kid <kid> --licensee ${sh(p.licensee)} --max-servers ${p.max_servers} `
-      + `--expires ${payload.expires_at} --features ${p.features.join(',')} --edition hebergeurs --id ${p.id} --out licence-${p.id}.json`,
+      + `--expires ${payload.expires_at} --features ${p.features.join(',')} --edition hosting --id ${p.id} --out licence-${p.id}.json`,
   };
 }
 

@@ -1,5 +1,5 @@
-// Prérendu au build : un fichier HTML statique par page et par langue, plus sitemap.xml et robots.txt.
-// Aucune dépendance : react-dom/server (renderToString) via le bundle SSR produit par Vite.
+// Build-time prerender: one static HTML file per page and per language, plus sitemap.xml and robots.txt.
+// No dependency: react-dom/server (renderToString) through the SSR bundle built by Vite.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -83,7 +83,7 @@ const xml = [
 ].join('\n');
 await writeFile(join(dist, 'sitemap.xml'), xml);
 
-// robots.txt : modèle dans public/, l'adresse du sitemap suit le domaine de src/config.ts.
+// robots.txt: template in public/, the sitemap address follows the domain in src/config.ts.
 const robots = (await readFile(join(dist, 'robots.txt'), 'utf8')).replace('__SITE_URL__', siteUrl);
 await writeFile(join(dist, 'robots.txt'), robots);
 

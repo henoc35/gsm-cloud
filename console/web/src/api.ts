@@ -81,7 +81,7 @@ export interface Customer {
   plan: { code: string; name: string } | null; servers_count: number; mrr_cents: number; currency: string; tags: string[]; notes_count: number;
   suspend_reason?: string | null; closed_at?: string | null; purge_after?: string | null; is_demo?: boolean;
 }
-export interface Plan { id: string | number; code: string; name: string; base_cents: number; included_servers: number; extra_server_cents: number; currency: string; interval: 'month' | 'year'; active: boolean; edition: 'cloud' | 'hebergeurs' }
+export interface Plan { id: string | number; code: string; name: string; base_cents: number; included_servers: number; extra_server_cents: number; currency: string; interval: 'month' | 'year'; active: boolean; edition: 'cloud' | 'hosting' }
 export interface Subscription {
   id: string | number; customer_id: string | number; customer: CustomerRef; plan: Plan; status: 'trialing' | 'active' | 'past_due' | 'canceled' | string; canceled_at?: string | null; servers_billed: number; amount_cents: number; currency: string;
   current_period_start: string; current_period_end: string; cancel_at_period_end: boolean; provider: string; provider_ref: string | null;
@@ -108,7 +108,7 @@ export interface Panel {
   read_only?: boolean; last_seen_at?: string | null; created_at: string; servers_count?: number; token_set?: boolean;
 }
 export interface Licence {
-  id: string | number; licence_id: string; licensee: string; customer_id: string | number | null; edition: 'hebergeurs'; max_servers: number; features: string[];
+  id: string | number; licence_id: string; licensee: string; customer_id: string | number | null; edition: 'hosting'; max_servers: number; features: string[];
   issued_at: string | null; expires_at: string | null; status: 'pending' | 'active' | 'expired' | 'revoked' | string; servers_reported: number | null;
   /** Beyond the contract's Licence shape (sent by console/api): `has_file` = signed file uploaded; `request` on GET /:id and POST. */
   has_file?: boolean; request?: any; kid?: string | null; revoked_at?: string | null; revoke_reason?: string | null;
