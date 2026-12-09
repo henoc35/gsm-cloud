@@ -8,6 +8,7 @@
  */
 import { createPublicKey, verify, type KeyObject } from 'node:crypto';
 import { z } from 'zod';
+import { t } from '../lib/i18n.js';
 
 export const LICENCE_FORMAT = 'gsm-licence-1';
 export const REQUEST_FORMAT = 'gsm-licence-request-1';
@@ -45,25 +46,25 @@ export type VerifyResult = { ok: true; payload: LicencePayload; kid: string } | 
 
 /** Same checks as the panel (core licence.ts), errors in French. Never throws. */
 export function verifyLicenceFile(text: string, keys: Record<string, string>): VerifyResult {
-  if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'Fichier de licence vide' };
-  if (Buffer.byteLength(text) > MAX_SIZE) return { ok: false, error: 'Fichier de licence trop volumineux' };
+  if (typeof text !== 'string' || !text.trim()) return { ok: false, error: t('Empty licence file') };
+  if (Buffer.byteLength(text) > MAX_SIZE) return { ok: false, error: t('Licence file too large') };
   let file: z.infer<typeof fileSchema>;
   try {
     const f = fileSchema.safeParse(JSON.parse(text));
-    if (!f.success) return { ok: false, error: 'Fichier de licence illisible (format inattendu)' };
+    if (!f.success) return { ok: false, error: t('Unreadable licence file (unexpected format)') };
     file = f.data;
-  } catch { return { ok: false, error: 'Fichier de licence illisible (JSON invalide)' }; }
+  } catch { return { ok: false, error: t('Unreadable licence file (invalid JSON)') }; }
   const key = Object.prototype.hasOwnProperty.call(keys, file.kid) ? keys[file.kid] : undefined;
-  if (!key) return { ok: false, error: 'Licence signée par une clé inconnue de la console (LICENCE_PUBLIC_KEYS)' };
+  if (!key) return { ok: false, error: t('Licence signed by a key unknown to the console (LICENCE_PUBLIC_KEYS)') };
   let good = false;
   try { good = verify(null, Buffer.from(`${LICENCE_FORMAT}.${file.payload}`, 'ascii'), toKey(key), Buffer.from(file.signature, 'base64url')); } catch { good = false; }
-  if (!good) return { ok: false, error: 'Signature de la licence invalide' };
+  if (!good) return { ok: false, error: t('Invalid licence signature') };
   try {
     const p = payloadSchema.safeParse(JSON.parse(Buffer.from(file.payload, 'base64url').toString('utf8')));
-    if (!p.success) return { ok: false, error: 'Contenu de la licence invalide' };
-    if (Date.parse(p.data.expires_at) <= Date.parse(p.data.issued_at)) return { ok: false, error: 'Licence incohérente (échéance antérieure à l\'émission)' };
+    if (!p.success) return { ok: false, error: t('Invalid licence content') };
+    if (Date.parse(p.data.expires_at) <= Date.parse(p.data.issued_at)) return { ok: false, error: t('Inconsistent licence (expiry before issue)') };
     return { ok: true, payload: p.data, kid: file.kid };
-  } catch { return { ok: false, error: 'Contenu de la licence invalide' }; }
+  } catch { return { ok: false, error: t('Invalid licence content') }; }
 }
 
 const sh = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
@@ -77,7 +78,7 @@ export function buildRequest(p: { id: string; licensee: string; max_servers: num
   return {
     format: REQUEST_FORMAT,
     payload,
-    note: 'Demande NON signée. Signez-la hors ligne avec gsm-pro/tools/gsm-licence.mjs (la date d\'émission sera celle de la signature), puis déposez le fichier signé dans la console.',
+    note: t('UNSIGNED request. Sign it offline with gsm-pro/tools/gsm-licence.mjs (the issue date will be the signing date), then upload the signed file to the console.'),
     sign_command: `node tools/gsm-licence.mjs sign --key <kid>.private.pem --kid <kid> --licensee ${sh(p.licensee)} --max-servers ${p.max_servers} `
       + `--expires ${payload.expires_at} --features ${p.features.join(',')} --edition hosting --id ${p.id} --out licence-${p.id}.json`,
   };
@@ -85,12 +86,12 @@ export function buildRequest(p: { id: string; licensee: string; max_servers: num
 
 /** The signed payload must be the one requested (the signer sets issued_at itself; expiry within one day). */
 export function matchesRequest(signed: LicencePayload, requested: LicencePayload): string | null {
-  if (signed.id !== requested.id) return `Ce fichier est la licence ${signed.id}, pas ${requested.id}`;
-  if (signed.licensee !== requested.licensee) return 'Le titulaire ne correspond pas à la demande';
-  if (signed.edition !== requested.edition) return 'L\'édition ne correspond pas à la demande';
-  if (signed.max_servers !== requested.max_servers) return 'Le nombre de serveurs ne correspond pas à la demande';
+  if (signed.id !== requested.id) return t('This file is licence {id}, not {id2}', { id: signed.id, id2: requested.id });
+  if (signed.licensee !== requested.licensee) return t('The licensee does not match the request');
+  if (signed.edition !== requested.edition) return t('The edition does not match the request');
+  if (signed.max_servers !== requested.max_servers) return t('The number of servers does not match the request');
   const a = [...signed.features].sort().join(','), b = [...requested.features].sort().join(',');
-  if (a !== b) return 'Les fonctions ne correspondent pas à la demande';
-  if (Math.abs(Date.parse(signed.expires_at) - Date.parse(requested.expires_at)) > DAY) return 'L\'échéance ne correspond pas à la demande';
+  if (a !== b) return t('The features do not match the request');
+  if (Math.abs(Date.parse(signed.expires_at) - Date.parse(requested.expires_at)) > DAY) return t('The expiry does not match the request');
   return null;
 }

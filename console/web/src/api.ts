@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { t } from './i18n';
 
 /** Error thrown for any non-2xx answer; `message` is the API's French `{error}` text. */
 export class ApiError extends Error {
@@ -20,7 +21,7 @@ export async function api<T = any>(method: string, path: string, body?: unknown)
   try {
     res = await fetch(`/api${path}`, { method, credentials: 'same-origin', headers, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch {
-    throw new ApiError(0, 'Impossible de joindre le serveur. Vérifiez votre connexion.');
+    throw new ApiError(0, t('Cannot reach the server. Check your connection.'));
   }
   const text = await res.text();
   let data: any = null;
@@ -35,10 +36,10 @@ export async function api<T = any>(method: string, path: string, body?: unknown)
   }
   if (!res.ok) {
     const msg = typeof data === 'object' && data?.error ? data.error
-      : res.status === 403 ? "Votre rôle ne permet pas cette action."
-      : res.status === 404 ? 'Élément introuvable.'
-      : res.status === 429 ? 'Trop de tentatives. Réessayez dans quelques minutes.'
-      : `Erreur ${res.status}`;
+      : res.status === 403 ? t('Your role does not allow this action.')
+      : res.status === 404 ? t('Item not found.')
+      : res.status === 429 ? t('Too many attempts. Try again in a few minutes.')
+      : t('Error {status}', { status: res.status });
     throw new ApiError(res.status, msg, data?.code, data);
   }
   return data as T;

@@ -7,8 +7,9 @@ import { limitOffset, listQuery, orderBy, page, Where } from '../lib/list.js';
 import { issuePanelToken, queueCommand } from '../services/panels.js';
 import { id, PERM, staff } from './guard.js';
 import { count, PANEL_SQL, panelView, SERVER_SQL, serverView } from './views.js';
+import { t } from '../lib/i18n.js';
 
-const version = z.string().trim().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, 'Version attendue au format 1.2.3');
+const version = z.string().trim().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, t('Version expected in the 1.2.3 format'));
 
 /** Servers and panels of the customers, as reported by the panels' heartbeats. */
 export function registerInfra(app: FastifyInstance, ctx: Ctx) {
@@ -36,7 +37,7 @@ export function registerInfra(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/servers/:id', async (req) => {
     staff(req);
     const s = (await db.query(`${SERVER_SQL} WHERE s.id=$1`, [id(req)])).rows[0];
-    if (!s) throw notFound('Serveur');
+    if (!s) throw notFound(t('Server'));
     return serverView(s);
   });
 
@@ -57,7 +58,7 @@ export function registerInfra(app: FastifyInstance, ctx: Ctx) {
 
   async function getPanel(pid: number) {
     const p = (await db.query(`${PANEL_SQL} WHERE p.id=$1`, [pid])).rows[0];
-    if (!p) throw notFound('Panneau');
+    if (!p) throw notFound(t('Panel'));
     return p;
   }
 
@@ -79,7 +80,7 @@ export function registerInfra(app: FastifyInstance, ctx: Ctx) {
       url: z.url({ protocol: /^https?$/ }).max(300).transform((u) => u.replace(/\/+$/, '')),
       region: z.string().trim().max(40).nullable().optional(),
     }).parse(req.body);
-    if (!(await db.query(`SELECT 1 FROM customers WHERE id=$1`, [b.customer_id])).rows.length) throw notFound('Client');
+    if (!(await db.query(`SELECT 1 FROM customers WHERE id=$1`, [b.customer_id])).rows.length) throw notFound(t('Customer'));
     const r = await db.tx(async (q) => {
       const p = (await q.query(`INSERT INTO panels (customer_id, url, region, created_at) VALUES ($1,$2,$3,$4) RETURNING id`, [b.customer_id, b.url, b.region ?? null, ctx.now()])).rows[0];
       const token = await issuePanelToken(q, p.id);
@@ -107,8 +108,8 @@ export function registerInfra(app: FastifyInstance, ctx: Ctx) {
     const pid = id(req);
     const b = z.object({ version }).parse(req.body);
     const p = await getPanel(pid);
-    if (p.version === b.version) throw conflict('Le panneau est déjà dans cette version', 'same_version');
-    if (p.status === 'upgrading') throw conflict('Une mise à jour est déjà en cours', 'upgrade_running');
+    if (p.version === b.version) throw conflict(t('The panel is already on this version'), 'same_version');
+    if (p.status === 'upgrading') throw conflict(t('An update is already running'), 'upgrade_running');
     await db.tx(async (q) => {
       await q.query(`UPDATE panels SET target_version=$2, status='upgrading' WHERE id=$1`, [pid, b.version]);
       // Staged: the panel upgrades itself first, then its agents one by one.
@@ -122,7 +123,7 @@ export function registerInfra(app: FastifyInstance, ctx: Ctx) {
     const a = staff(req, PERM.panels);
     const pid = id(req);
     const p = await getPanel(pid);
-    if (p.status === 'upgrading') throw conflict('Mise à jour en cours : attendez sa fin', 'upgrade_running');
+    if (p.status === 'upgrading') throw conflict(t('Update running: wait for it to finish'), 'upgrade_running');
     await db.tx(async (q) => {
       await q.query(`UPDATE panels SET status='restarting' WHERE id=$1`, [pid]);
       await queueCommand(q, pid, 'restart', {});

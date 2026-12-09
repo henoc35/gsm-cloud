@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Queryable } from '../db/index.js';
+import { t } from '../lib/i18n.js';
 
 const providerFlag = z.object({ enabled: z.boolean().default(false) });
 
@@ -9,7 +10,7 @@ export const settingsSchema = z.object({
     address: z.string().trim().max(1000).default(''),
     tax_id: z.string().trim().max(100).default(''),
   }).default({ name: 'Navirack Cloud', address: '', tax_id: '' }),
-  invoice_prefix: z.string().trim().regex(/^[A-Z0-9]{1,10}$/, 'Préfixe : 1 à 10 lettres majuscules ou chiffres').default('GSMC'),
+  invoice_prefix: z.string().trim().regex(/^[A-Z0-9]{1,10}$/, t('Prefix: 1 to 10 upper-case letters or digits')).default('GSMC'),
   default_currency: z.enum(['USD', 'XOF', 'EUR']).default('USD'),
   providers: z.object({
     polar: providerFlag.default({ enabled: false }),
@@ -21,7 +22,7 @@ export const settingsSchema = z.object({
   dunning: z.object({
     // Days after the invoice is issued at which a failed collection is retried.
     retry_days: z.array(z.number().int().min(1).max(90)).max(10).default([1, 3, 7])
-      .refine((a) => a.every((v, i) => i === 0 || v > a[i - 1]), 'Les jours de relance doivent être croissants'),
+      .refine((a) => a.every((v, i) => i === 0 || v > a[i - 1]), t('Reminder days must increase')),
     // Days after the due date before the panel goes read-only (sites keep running).
     suspend_after_days: z.number().int().min(1).max(365).default(14),
   }).default({ retry_days: [1, 3, 7], suspend_after_days: 14 }),

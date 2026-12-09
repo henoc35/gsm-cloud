@@ -16,6 +16,7 @@
 import { createHmac } from 'node:crypto';
 import { safeEqual } from '../lib/crypto.js';
 import { callJson, header, ProviderError, type FetchFn, type PaymentProvider, type ProviderEvent, type WebhookInput } from './types.js';
+import { t } from '../lib/i18n.js';
 
 const TOLERANCE_S = 60;
 
@@ -44,7 +45,7 @@ export class PaddleProvider implements PaymentProvider {
     const r = await callJson('paddle', this.f, `${this.base}/transactions`, {
       headers: this.auth(),
       body: {
-        items: [{ quantity: 1, price: { product_id: this.env.PADDLE_PRODUCT_ID, description: `Facture ${req.invoice.number}`, name: `Facture ${req.invoice.number}`,
+        items: [{ quantity: 1, price: { product_id: this.env.PADDLE_PRODUCT_ID, description: t('Invoice {number}', { number: req.invoice.number }), name: t('Invoice {number}', { number: req.invoice.number }),
           unit_price: { amount: String(req.invoice.total_cents), currency_code: req.invoice.currency } } }],
         currency_code: req.invoice.currency,
         custom_data: { invoice_id: String(req.invoice.id), customer_id: String(req.customer.id) },
@@ -52,7 +53,7 @@ export class PaddleProvider implements PaymentProvider {
       },
     });
     const url = r?.data?.checkout?.url;
-    if (!url || !r?.data?.id) throw new ProviderError('paddle', 'Réponse inattendue de Paddle');
+    if (!url || !r?.data?.id) throw new ProviderError('paddle', t('Unexpected answer from Paddle'));
     return { url: String(url), provider_ref: String(r.data.id) };
   }
 
@@ -72,7 +73,7 @@ export class PaddleProvider implements PaymentProvider {
       events.push({ type: 'payment.succeeded', provider_ref: String(d.id), invoice_id: invoiceId, amount_cents: total, currency, method: 'card' });
     } else if (b.event_type === 'transaction.payment_failed') {
       const err = d.payments?.[0]?.error_code;
-      events.push({ type: 'payment.failed', provider_ref: String(d.id), invoice_id: invoiceId, amount_cents: total, currency, method: 'card', failure_reason: err ? `Refus Paddle : ${String(err).slice(0, 60)}` : 'Paiement refusé par Paddle' });
+      events.push({ type: 'payment.failed', provider_ref: String(d.id), invoice_id: invoiceId, amount_cents: total, currency, method: 'card', failure_reason: err ? `Refus Paddle : ${String(err).slice(0, 60)}` : t('Payment refused by Paddle') });
     } else if ((b.event_type === 'adjustment.updated' || b.event_type === 'adjustment.created') && d.action === 'refund' && d.status === 'approved') {
       events.push({ type: 'payment.refunded', provider_ref: String(d.transaction_id), refund_ref: String(d.id), amount_cents: Number(d.totals?.total ?? 0), currency });
     }
@@ -80,12 +81,12 @@ export class PaddleProvider implements PaymentProvider {
   }
 
   async refund(payment: { provider_ref: string | null; amount_cents: number }, amount_cents: number, reason: string) {
-    if (!payment.provider_ref) throw new ProviderError('paddle', 'Paiement sans référence Paddle');
+    if (!payment.provider_ref) throw new ProviderError('paddle', t('Payment without a Paddle reference'));
     let body: Record<string, unknown> = { action: 'refund', type: 'full', transaction_id: payment.provider_ref, reason: reason.slice(0, 200) };
     if (amount_cents < payment.amount_cents) {
       const t = await callJson('paddle', this.f, `${this.base}/transactions/${encodeURIComponent(payment.provider_ref)}`, { method: 'GET', headers: this.auth() });
       const item = t?.data?.details?.line_items?.[0]?.id;
-      if (!item) throw new ProviderError('paddle', 'Transaction Paddle sans ligne remboursable');
+      if (!item) throw new ProviderError('paddle', t('Paddle transaction without a refundable line'));
       body = { ...body, type: 'partial', items: [{ item_id: item, type: 'partial', amount: String(amount_cents) }] };
     }
     const r = await callJson('paddle', this.f, `${this.base}/adjustments`, { headers: this.auth(), body });

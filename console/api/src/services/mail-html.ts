@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js';
 /**
  * HTML version of the console mails, in the Navirack charter. The plain text stays the reference: the HTML is
  * derived from it (paragraphs, links, one-time code), so both parts always say the same thing. Table layout and
@@ -27,7 +28,7 @@ export function renderMailHtml(subject: string, text: string): string {
 <h1 style="margin:0 0 20px;font-family:${DISPLAY};font-size:22px;line-height:28px;font-weight:600;color:${C.ink}">${esc(subject)}</h1>
 ${blocks}
 </td></tr>
-<tr><td style="padding:16px 28px 24px;border-top:1px solid ${C.line};font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted}">Navirack Cloud — message automatique de la console d'exploitation.</td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid ${C.line};font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted}">${esc(t('Navirack Cloud: automatic message from the operations console.'))}</td></tr>
 </table></td></tr></table>
 </body></html>`;
 }

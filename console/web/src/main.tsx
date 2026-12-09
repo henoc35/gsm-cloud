@@ -11,6 +11,7 @@ import { ApiError, get, queryClient, setCsrf, type MeAnswer } from './api';
 import { MeCtx, useMe } from './auth';
 import { Loading, ToastProvider } from './components/ui';
 import { Shell } from './components/Shell';
+import { t } from './i18n';
 
 // Route-level code splitting: the sign-in screen and the shell do not pay for every page.
 const page = <K extends string>(load: () => Promise<Record<K, ComponentType<any>>>, name: K) => lazy(() => load().then((m) => ({ default: m[name] })));
@@ -34,7 +35,7 @@ const SettingsPage = page(() => import('./pages/Settings'), 'SettingsPage');
 
 function OwnerOnly({ children }: { children: ReactNode }) {
   const me = useMe();
-  if (me.role !== 'owner') return <div className="card p-6 text-sm text-stone-600">Cette page est réservée au propriétaire de la console.</div>;
+  if (me.role !== 'owner') return <div className="card p-6 text-sm text-stone-600">{t('This page is reserved for the console owner.')}</div>;
   return <>{children}</>;
 }
 
@@ -90,7 +91,7 @@ function App() {
             <Route path="/equipe" element={<OwnerOnly><StaffPage /></OwnerOnly>} />
             <Route path="/parametres" element={<SettingsPage />} />
             <Route path="/securite" element={<SecurityPage />} />
-            <Route path="*" element={<div className="card p-6 text-sm text-stone-600">Page introuvable. <a className="text-brand-700 underline" href="/">Retour au tableau de bord</a></div>} />
+            <Route path="*" element={<div className="card p-6 text-sm text-stone-600">{t('Page not found.')} <a className="text-brand-700 underline" href="/">{t('Back to the dashboard')}</a></div>} />
           </Routes>
         </Suspense>
       </Shell>

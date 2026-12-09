@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js';
 /**
  * Payment providers behind one interface. Amounts are integer cents of the invoice currency on our side; each
  * adapter converts to what its provider expects. Secrets come only from environment variables: they are never
@@ -81,11 +82,11 @@ export async function callJson(provider: ProviderName, f: FetchFn, url: string, 
       signal: AbortSignal.timeout(15_000),
     });
   } catch {
-    throw new ProviderError(provider, `Le prestataire ${provider} ne répond pas`);
+    throw new ProviderError(provider, t('Provider {provider} is not answering', { provider }));
   }
   const text = await res.text();
   let json: any = null;
   try { json = text ? JSON.parse(text) : null; } catch { json = null; }
-  if (!res.ok) throw new ProviderError(provider, `Le prestataire ${provider} a refusé la demande (HTTP ${res.status})`, res.status);
+  if (!res.ok) throw new ProviderError(provider, t('Provider {provider} refused the request (HTTP {status})', { provider, status: res.status }), res.status);
   return json;
 }

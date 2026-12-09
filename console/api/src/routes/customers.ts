@@ -11,10 +11,11 @@ import { id, params, PERM, staff } from './guard.js';
 import {
   count, CUSTOMER_SQL, customerView, INVOICE_SQL, invoiceView, PAYMENT_SQL, PANEL_SQL, panelView, paymentView, SERVER_SQL, serverView, SUBSCRIPTION_SQL, subscriptionView,
 } from './views.js';
+import { t } from '../lib/i18n.js';
 
 const noteView = (n: any) => ({ id: n.id, body: n.body, author: { id: n.staff_id, name: n.author }, created_at: n.created_at });
 const eventView = (e: any) => ({ id: e.id, type: e.kind, message: e.message, details: e.details, visible_to_customer: e.visible_to_customer, created_at: e.created_at });
-const reason = z.string().trim().min(3, 'Indiquez un motif (3 caractères au moins)').max(500);
+const reason = z.string().trim().min(3, t('Give a reason (at least 3 characters)')).max(500);
 const CURRENCIES = ['USD', 'XOF', 'EUR'] as const;
 
 export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
@@ -22,14 +23,14 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
 
   async function getCustomer(cid: number) {
     const r = (await db.query(`SELECT * FROM (${CUSTOMER_SQL}) x WHERE id=$1`, [cid])).rows[0];
-    if (!r) throw notFound('Client');
+    if (!r) throw notFound(t('Customer'));
     return r;
   }
 
   app.get('/api/customers', async (req) => {
     staff(req);
     const q = listQuery.extend({ plan: z.string().max(60).optional(), country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/).optional(), tag: z.string().max(40).optional(), currency: z.enum(CURRENCIES).optional() }).parse(req.query);
-    if (q.sort === 'mrr_cents' && !q.currency) throw unprocessable('Le tri par MRR n\'a de sens que dans une devise : ajoutez le filtre currency', 'currency_required');
+    if (q.sort === 'mrr_cents' && !q.currency) throw unprocessable(t('Sorting by MRR only makes sense in one currency: add the currency filter'), 'currency_required');
     const w = new Where();
     if (q.q) w.add(`(email ILIKE ? OR name ILIKE ? OR COALESCE(company,'') ILIKE ?)`, `%${q.q}%`, `%${q.q}%`, `%${q.q}%`);
     if (q.status) w.add(`status = ?`, q.status);
@@ -74,8 +75,8 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const b = z.object({
       name: z.string().trim().min(1).max(200).optional(),
       company: z.string().trim().max(200).nullable().optional(),
-      country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, 'Code pays ISO à 2 lettres').nullable().optional(),
-      phone: z.string().trim().regex(/^[+0-9 ().-]{4,30}$/, 'Numéro de téléphone invalide').nullable().optional(),
+      country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, t('2-letter ISO country code')).nullable().optional(),
+      phone: z.string().trim().regex(/^[+0-9 ().-]{4,30}$/, t('Invalid phone number')).nullable().optional(),
       tags: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
     }).strict().parse(req.body);
     await getCustomer(cid);
@@ -95,8 +96,8 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const cid = id(req);
     const b = z.object({ reason }).parse(req.body);
     const c = await getCustomer(cid);
-    if (c.status === 'closed') throw conflict('Compte fermé', 'customer_closed');
-    if (c.status === 'suspended') throw conflict('Compte déjà suspendu', 'already_suspended');
+    if (c.status === 'closed') throw conflict(t('Account closed'), 'customer_closed');
+    if (c.status === 'suspended') throw conflict(t('Account already suspended'), 'already_suspended');
     await db.tx((q) => suspendCustomer(q, cid, b.reason, a, false, ctx.now()));
     return customerView(await getCustomer(cid));
   });
@@ -105,7 +106,7 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const a = staff(req, PERM.customerWrite);
     const cid = id(req);
     const c = await getCustomer(cid);
-    if (c.status !== 'suspended') throw conflict('Ce compte n\'est pas suspendu', 'not_suspended');
+    if (c.status !== 'suspended') throw conflict(t('This account is not suspended'), 'not_suspended');
     await db.tx((q) => unsuspendCustomer(q, cid, a, ctx.now()));
     return customerView(await getCustomer(cid));
   });
@@ -115,16 +116,16 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const cid = id(req);
     const b = z.object({ reason, purge_after_days: z.number().int().min(0).max(365).default(30), confirm: z.string().trim().max(254) }).parse(req.body);
     const c = await getCustomer(cid);
-    if (c.status === 'closed') throw conflict('Compte déjà fermé', 'customer_closed');
-    if (b.confirm.toLowerCase() !== String(c.email).toLowerCase()) throw unprocessable('Pour confirmer, saisissez exactement l\'adresse e-mail du client', 'confirmation_mismatch');
+    if (c.status === 'closed') throw conflict(t('Account already closed'), 'customer_closed');
+    if (b.confirm.toLowerCase() !== String(c.email).toLowerCase()) throw unprocessable(t('To confirm, type the customer\'s e-mail address exactly'), 'confirmation_mismatch');
     const now = ctx.now();
     const purge = new Date(now.getTime() + b.purge_after_days * 86_400_000);
     await db.tx(async (q) => {
       await q.query(`UPDATE customers SET status='closed', closed_at=$2, close_reason=$3, purge_after=$4 WHERE id=$1`, [cid, now, b.reason, purge]);
-      await q.query(`UPDATE subscriptions SET status='canceled', canceled_at=$2, cancel_reason=$3 WHERE customer_id=$1 AND status <> 'canceled'`, [cid, now, `Compte fermé : ${b.reason}`]);
+      await q.query(`UPDATE subscriptions SET status='canceled', canceled_at=$2, cancel_reason=$3 WHERE customer_id=$1 AND status <> 'canceled'`, [cid, now, t('Account closed: {reason}', { reason: b.reason })]);
       await q.query(`UPDATE invoices SET next_attempt_at=NULL WHERE customer_id=$1 AND status='open'`, [cid]);
       await setCustomerReadOnly(q, cid, true);
-      await addEvent(q, cid, 'closed', `Compte fermé ; données supprimées après le ${purge.toISOString().slice(0, 10)}`, { reason: b.reason }, true, now);
+      await addEvent(q, cid, 'closed', t('Account closed; data deleted after {value}', { value: purge.toISOString().slice(0, 10) }), { reason: b.reason }, true, now);
       await audit(q, a, 'customer.close', `customer:${cid}`, { reason: b.reason, purge_after_days: b.purge_after_days });
     });
     return customerView(await getCustomer(cid));
@@ -135,14 +136,14 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const cid = id(req);
     const b = z.object({ reason }).parse(req.body);
     const c = await getCustomer(cid);
-    if (c.status === 'closed') throw conflict('Compte fermé', 'customer_closed');
+    if (c.status === 'closed') throw conflict(t('Account closed'), 'customer_closed');
     const panel = (await db.query(`SELECT id, url FROM panels WHERE customer_id=$1 AND status NOT IN ('provisioning','error') ORDER BY id LIMIT 1`, [cid])).rows[0];
-    if (!panel) throw conflict('Ce client n\'a pas de panneau en service', 'no_panel');
+    if (!panel) throw conflict(t('This customer has no panel in service'), 'no_panel');
     const now = ctx.now();
     return db.tx(async (q) => {
       const link = await issueLink(q, ctx.cfg.appKey, { customerId: cid, panel, staff: a, reason: b.reason, now });
       // Shown to the customer in their panel's activity.
-      await addEvent(q, cid, 'impersonation', `${a.name} (équipe Navirack Cloud) a ouvert une session sur votre compte`, { staff: a.name, reason: b.reason }, true, now);
+      await addEvent(q, cid, 'impersonation', t('{name} (Navirack Cloud team) opened a session on your account', { name: a.name }), { staff: a.name, reason: b.reason }, true, now);
       await audit(q, a, 'customer.impersonate', `customer:${cid}`, { reason: b.reason, panel_id: panel.id });
       return link;
     });
@@ -168,7 +169,7 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     const n = (await db.query(`SELECT id, staff_id FROM customer_notes WHERE id=$1 AND customer_id=$2`, [p.noteId, p.id])).rows[0];
     if (!n) throw notFound('Note');
     // Support staff delete their own notes; owner and admin any note.
-    if (a.role === 'support' && n.staff_id !== a.id) throw new HttpError(403, 'Vous ne pouvez supprimer que vos propres notes', 'forbidden');
+    if (a.role === 'support' && n.staff_id !== a.id) throw new HttpError(403, t('You can only delete your own notes'), 'forbidden');
     await db.tx(async (q) => {
       await q.query(`DELETE FROM customer_notes WHERE id=$1`, [n.id]);
       await audit(q, a, 'customer.note_delete', `customer:${p.id}`, { note_id: n.id });
@@ -184,7 +185,7 @@ export function registerCustomers(app: FastifyInstance, ctx: Ctx) {
     await getCustomer(cid);
     const row = await db.tx(async (q) => {
       const r = (await q.query(`INSERT INTO credits (customer_id, amount_cents, currency, reason, staff_id, created_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`, [cid, b.amount_cents, b.currency, b.reason, a.id, ctx.now()])).rows[0];
-      await addEvent(q, cid, 'credit', `Crédit accordé`, { amount_cents: b.amount_cents, currency: b.currency }, true, ctx.now());
+      await addEvent(q, cid, 'credit', t('Credit granted'), { amount_cents: b.amount_cents, currency: b.currency }, true, ctx.now());
       await audit(q, a, 'customer.credit', `customer:${cid}`, { amount_cents: b.amount_cents, currency: b.currency, reason: b.reason });
       return r;
     });

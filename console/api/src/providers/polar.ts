@@ -17,6 +17,7 @@
 import { createHmac } from 'node:crypto';
 import { safeEqual } from '../lib/crypto.js';
 import { callJson, header, ProviderError, type FetchFn, type PaymentProvider, type ProviderEvent, type WebhookInput } from './types.js';
+import { t } from '../lib/i18n.js';
 
 const TOLERANCE_S = 300;
 
@@ -49,7 +50,7 @@ export class PolarProvider implements PaymentProvider {
   configured() { return !!(this.env.POLAR_ACCESS_TOKEN && this.env.POLAR_WEBHOOK_SECRET && this.env.POLAR_PRODUCT_ID); }
 
   async createCheckout(req: Parameters<PaymentProvider['createCheckout']>[0]) {
-    if (req.invoice.currency !== 'USD') throw new ProviderError('polar', 'Polar n\'accepte ici que des factures en USD');
+    if (req.invoice.currency !== 'USD') throw new ProviderError('polar', t('Polar only accepts invoices in USD here'));
     const product = this.env.POLAR_PRODUCT_ID!;
     const r = await callJson('polar', this.f, `${this.base}/v1/checkouts/`, {
       headers: this.auth(),
@@ -63,7 +64,7 @@ export class PolarProvider implements PaymentProvider {
         metadata: { invoice_id: String(req.invoice.id), invoice_number: req.invoice.number },
       },
     });
-    if (!r?.url || !r?.id) throw new ProviderError('polar', 'Réponse inattendue de Polar');
+    if (!r?.url || !r?.id) throw new ProviderError('polar', t('Unexpected answer from Polar'));
     return { url: String(r.url), provider_ref: String(r.id) };
   }
 
@@ -86,7 +87,7 @@ export class PolarProvider implements PaymentProvider {
   }
 
   async refund(payment: { provider_ref: string | null }, amount_cents: number, reason: string) {
-    if (!payment.provider_ref) throw new ProviderError('polar', 'Paiement sans référence Polar');
+    if (!payment.provider_ref) throw new ProviderError('polar', t('Payment without a Polar reference'));
     const r = await callJson('polar', this.f, `${this.base}/v1/refunds/`, {
       headers: this.auth(),
       body: { order_id: payment.provider_ref, reason: 'customer_request', amount: amount_cents, comment: reason.slice(0, 200) },

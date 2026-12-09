@@ -10,6 +10,7 @@ import {
 import { templates } from '../services/mail.js';
 import { loginOptions, registerPasskey, registrationOptions, relyingParty, secondFactorOptions, verifyPasskey } from '../services/passkeys.js';
 import { clearSessionCookie, id, setSessionCookie, staff } from './guard.js';
+import { t } from '../lib/i18n.js';
 
 const email = z.string().trim().toLowerCase().email().max(254);
 // WebAuthn JSON is checked by @simplewebauthn itself; only its outer shape is checked here.
@@ -39,7 +40,7 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     return { id: s.id, email: s.email, name: s.name, role: s.role, ip: req.ip };
   };
   const enrolOrFull = (req: FastifyRequest) => {
-    if (!req.sess || req.sess.stage === 'mfa') throw new HttpError(401, 'Non connecté', 'unauthenticated');
+    if (!req.sess || req.sess.stage === 'mfa') throw new HttpError(401, t('Not signed in'), 'unauthenticated');
     return req.sess;
   };
 
@@ -71,18 +72,18 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     if (n >= MFA_LIMITS.perSession) {
       await db.query(`DELETE FROM staff_sessions WHERE token_hash=$1`, [s.tokenHash]);
       clearSessionCookie(reply, cfg.cookieSecure);
-      throw new HttpError(401, 'Trop d\'essais : recommencez la connexion', 'mfa_locked');
+      throw new HttpError(401, t('Too many attempts: start signing in again'), 'mfa_locked');
     }
-    throw new HttpError(401, what === 'totp' ? 'Code de double authentification incorrect' : 'Clé d\'accès refusée', 'invalid_second_factor');
+    throw new HttpError(401, what === 'totp' ? t('Wrong two-factor code') : t('Passkey refused'), 'invalid_second_factor');
   }
 
   app.post('/api/auth/login/totp', async (req, reply) => {
     const b = z.object({ code: z.string().max(20) }).parse(req.body);
     const s = req.sess;
-    if (!s || s.stage !== 'mfa') throw new HttpError(401, 'Recommencez la connexion', 'unauthenticated');
+    if (!s || s.stage !== 'mfa') throw new HttpError(401, t('Start signing in again'), 'unauthenticated');
     await throttle(db, 'mfa_staff', String(s.staff.id), MFA_LIMITS.perStaff * 2, MFA_LIMITS.windowSeconds);
     const row = (await db.query(`SELECT totp_secret, totp_confirmed, totp_last_step FROM staff WHERE id=$1`, [s.staff.id])).rows[0];
-    if (!row?.totp_confirmed) throw unprocessable('Double authentification par code non configurée pour ce compte');
+    if (!row?.totp_confirmed) throw unprocessable(t('Two-factor authentication by code is not set up for this account'));
     const step = verifyTotp(decryptSecret(cfg.appKey, row.totp_secret), b.code.replace(/\s/g, ''), ctx.now().getTime(), row.totp_last_step == null ? null : Number(row.totp_last_step));
     if (step === null) return mfaFailure(req, reply, 'totp');
     await db.query(`UPDATE staff SET totp_last_step=$2 WHERE id=$1`, [s.staff.id, step]);
@@ -120,7 +121,7 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
   // ---------------------------------------------------------------- session
   app.get('/api/auth/me', async (req) => {
     const s = req.sess;
-    if (!s) throw new HttpError(401, 'Non connecté', 'unauthenticated');
+    if (!s) throw new HttpError(401, t('Not signed in'), 'unauthenticated');
     return meBody(s.staff, s.csrf, s.stage);
   });
 
@@ -137,7 +138,7 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
   app.post('/api/auth/totp/setup', async (req) => {
     const s = enrolOrFull(req);
     const row = (await db.query(`SELECT totp_confirmed FROM staff WHERE id=$1`, [s.staff.id])).rows[0];
-    if (row.totp_confirmed) throw conflict('La double authentification par code est déjà active');
+    if (row.totp_confirmed) throw conflict(t('Two-factor authentication by code is already on'));
     const secret = newTotpSecret();
     await db.query(`UPDATE staff SET totp_secret=$2, totp_last_step=NULL WHERE id=$1`, [s.staff.id, encryptSecret(cfg.appKey, secret)]);
     await audit(db, actorOf(req), 'auth.totp_setup', `staff:${s.staff.id}`);
@@ -149,13 +150,13 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     const b = z.object({ code: z.string().max(20) }).parse(req.body);
     await throttle(db, 'totp_enable_staff', String(s.staff.id), 10, 900);
     const row = (await db.query(`SELECT totp_secret, totp_confirmed FROM staff WHERE id=$1`, [s.staff.id])).rows[0];
-    if (row.totp_confirmed) throw conflict('La double authentification par code est déjà active');
-    if (!row.totp_secret) throw unprocessable('Commencez par la configuration (totp/setup)');
+    if (row.totp_confirmed) throw conflict(t('Two-factor authentication by code is already on'));
+    if (!row.totp_secret) throw unprocessable(t('Start with the setup (totp/setup)'));
     const step = verifyTotp(decryptSecret(cfg.appKey, row.totp_secret), b.code.replace(/\s/g, ''), ctx.now().getTime());
-    if (step === null) throw new HttpError(422, 'Code incorrect : vérifiez l\'heure de votre téléphone et réessayez', 'invalid_second_factor');
+    if (step === null) throw new HttpError(422, t('Wrong code: check your phone\'s clock and try again'), 'invalid_second_factor');
     await db.query(`UPDATE staff SET totp_confirmed=TRUE, totp_last_step=$2 WHERE id=$1`, [s.staff.id, step]);
     await audit(db, actorOf(req), 'auth.totp_enabled', `staff:${s.staff.id}`);
-    await ctx.mailer.send({ to: s.staff.email, ...templates.factorAdded(s.staff.name, 'Une application d\'authentification') });
+    await ctx.mailer.send({ to: s.staff.email, ...templates.factorAdded(s.staff.name, t('An authenticator app')) });
     return open(req, reply, s.staff.id, 'full');
   });
 
@@ -163,11 +164,11 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     const a = staff(req);
     const b = z.object({ code: z.string().max(20) }).parse(req.body);
     const row = (await db.query(`SELECT totp_secret, totp_confirmed, totp_last_step, (SELECT count(*)::int FROM passkeys WHERE staff_id=$1) AS passkeys FROM staff WHERE id=$1`, [a.id])).rows[0];
-    if (!row.totp_confirmed) throw conflict('La double authentification par code n\'est pas active');
-    if (Number(row.passkeys) < 1) throw unprocessable('Le second facteur est obligatoire : ajoutez une clé d\'accès avant de désactiver le code', 'last_factor');
+    if (!row.totp_confirmed) throw conflict(t('Two-factor authentication by code is not on'));
+    if (Number(row.passkeys) < 1) throw unprocessable(t('The second factor is mandatory: add a passkey before turning off the code'), 'last_factor');
     await throttle(db, 'totp_disable_staff', String(a.id), 10, 900);
     if (verifyTotp(decryptSecret(cfg.appKey, row.totp_secret), b.code.replace(/\s/g, ''), ctx.now().getTime(), row.totp_last_step == null ? null : Number(row.totp_last_step)) === null) {
-      throw new HttpError(422, 'Code incorrect', 'invalid_second_factor');
+      throw new HttpError(422, t('Incorrect code'), 'invalid_second_factor');
     }
     await db.query(`UPDATE staff SET totp_secret=NULL, totp_confirmed=FALSE, totp_last_step=NULL WHERE id=$1`, [a.id]);
     await audit(db, a, 'auth.totp_disabled', `staff:${a.id}`);
@@ -190,7 +191,7 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     const b = z.object({ name: z.string().trim().max(60).default(''), response: credentialJson }).parse(req.body);
     const pk = await registerPasskey(db, rp, s.staff.id, b.name, b.response as any);
     await audit(db, actorOf(req), 'auth.passkey_added', `staff:${s.staff.id}`, { passkey: pk.name });
-    await ctx.mailer.send({ to: s.staff.email, ...templates.factorAdded(s.staff.name, `La clé d'accès « ${pk.name} »`) });
+    await ctx.mailer.send({ to: s.staff.email, ...templates.factorAdded(s.staff.name, t('The passkey "{name}"', { name: pk.name })) });
     if (s.stage === 'enrol') return { passkey: pk, ...(await open(req, reply, s.staff.id, 'full')) };
     return { passkey: pk };
   });
@@ -199,9 +200,9 @@ export function registerAuth(app: FastifyInstance, ctx: Ctx) {
     const a = staff(req);
     const pid = id(req);
     const pk = (await db.query(`SELECT id, name FROM passkeys WHERE id=$1 AND staff_id=$2`, [pid, a.id])).rows[0];
-    if (!pk) throw notFound('Clé d\'accès');
+    if (!pk) throw notFound(t('Passkey'));
     const row = (await db.query(`SELECT totp_confirmed, (SELECT count(*)::int FROM passkeys WHERE staff_id=$1) AS n FROM staff WHERE id=$1`, [a.id])).rows[0];
-    if (!row.totp_confirmed && Number(row.n) <= 1) throw unprocessable('Dernier second facteur : activez le code ou ajoutez une autre clé avant de supprimer celle-ci', 'last_factor');
+    if (!row.totp_confirmed && Number(row.n) <= 1) throw unprocessable(t('Last second factor: turn on the code or add another key before deleting this one'), 'last_factor');
     await db.query(`DELETE FROM passkeys WHERE id=$1`, [pk.id]);
     await audit(db, a, 'auth.passkey_removed', `staff:${a.id}`, { passkey: pk.name });
     return reply.code(204).send();

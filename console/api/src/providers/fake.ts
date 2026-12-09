@@ -8,6 +8,7 @@
 import { createHmac } from 'node:crypto';
 import { safeEqual, randomToken } from '../lib/crypto.js';
 import { header, type ChargeResult, type PaymentProvider, type WebhookInput } from './types.js';
+import { t } from '../lib/i18n.js';
 
 export class FakeProvider implements PaymentProvider {
   readonly name = 'fake' as const;
@@ -37,7 +38,7 @@ export class FakeProvider implements PaymentProvider {
     const d = b.data ?? {};
     const base = { provider_ref: String(d.ref), amount_cents: Number(d.amount_cents), currency: String(d.currency ?? 'USD') };
     const events = b.type === 'payment.succeeded' ? [{ type: 'payment.succeeded' as const, ...base, invoice_id: d.invoice_id ?? null, method: d.method ?? 'card' }]
-      : b.type === 'payment.failed' ? [{ type: 'payment.failed' as const, ...base, invoice_id: d.invoice_id ?? null, method: d.method ?? 'card', failure_reason: String(d.failure_reason ?? 'Paiement refusé') }]
+      : b.type === 'payment.failed' ? [{ type: 'payment.failed' as const, ...base, invoice_id: d.invoice_id ?? null, method: d.method ?? 'card', failure_reason: String(d.failure_reason ?? t('Payment refused')) }]
         : b.type === 'payment.refunded' ? [{ type: 'payment.refunded' as const, ...base, refund_ref: String(d.refund_ref ?? `${d.ref}_r`) }]
           : [];
     return { event_id: String(b.id), type: String(b.type), events };
@@ -51,6 +52,6 @@ export class FakeProvider implements PaymentProvider {
   async charge(_invoice: { total_cents: number }, customer: { email: string }): Promise<ChargeResult> {
     const forced = this.nextCharges.shift();
     const status = forced ?? (customer.email.includes('+fail') ? 'failed' : 'succeeded');
-    return { status, provider_ref: `fake_ch_${randomToken(9)}`, method: 'card', failure_reason: status === 'failed' ? 'Carte refusée (simulation)' : undefined };
+    return { status, provider_ref: `fake_ch_${randomToken(9)}`, method: 'card', failure_reason: status === 'failed' ? t('Card refused (simulation)') : undefined };
   }
 }

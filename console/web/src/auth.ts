@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Role, Staff } from './api';
+import { t } from './i18n';
 
 export const MeCtx = createContext<Staff | null>(null);
 export const useMe = () => useContext(MeCtx)!;
@@ -35,12 +36,12 @@ export const can = (role: Role | undefined, action: Action) => !!role && (RULES[
 export const useCan = () => { const me = useContext(MeCtx); return (a: Action) => can(me?.role, a); };
 
 export const ROLE_LABEL: Record<Role, string> = {
-  owner: 'Propriétaire', admin: 'Administrateur', support: 'Support', finance: 'Finance', readonly: 'Lecture seule',
+  owner: t('Owner'), admin: t('Administrator'), support: 'Support', finance: 'Finance', readonly: t('Read-only'),
 };
 export const ROLE_HELP: Record<Role, string> = {
-  owner: 'Tout, y compris l’équipe et les actions de facturation destructives.',
-  admin: 'Tout sauf la gestion de l’équipe et les actions de facturation destructives.',
-  support: 'Lecture, notes internes, connexion « en tant que » avec motif.',
-  finance: 'Lecture et actions de facturation (avoirs, remboursements, factures).',
-  readonly: 'Lecture seule.',
+  owner: t('Everything, including the team and destructive billing actions.'),
+  admin: t('Everything except team management and destructive billing actions.'),
+  support: t('Read access, internal notes, "sign in as" with a reason.'),
+  finance: t('Read access and billing actions (credit notes, refunds, invoices).'),
+  readonly: t('Read-only.'),
 };

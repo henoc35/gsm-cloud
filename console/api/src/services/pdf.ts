@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js';
 /**
  * Minimal PDF writer for invoices (no dependency). It uses the standard Helvetica fonts that every PDF reader
  * provides (no embedding) with WinAnsiEncoding, which covers French text and the euro sign. Text only, A4,
@@ -90,7 +91,7 @@ export interface InvoiceDoc {
   lines: { label: string; quantity: number; unit_cents: number; total_cents: number }[];
 }
 
-const STATUS_FR: Record<string, string> = { draft: 'Brouillon', open: 'À payer', paid: 'Payée', void: 'Annulée', uncollectible: 'Irrécouvrable' };
+const STATUS_LABEL: Record<string, string> = { draft: t('Draft'), open: t('To pay'), paid: t('Paid'), void: t('Voided'), uncollectible: t('Uncollectible') };
 const day = (d: Date | null) => (d ? new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }) : '—');
 export const money = (cents: number, currency: string) => {
   const v = (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: currency === 'XOF' ? 0 : 2, maximumFractionDigits: 2 });
@@ -115,45 +116,45 @@ export function invoicePdf(inv: InvoiceDoc): Buffer {
   pages.push(page);
   const L = 50, R = 545;
   let y = 790;
-  const t = (x: number, text: string, o: Partial<PdfText> = {}) => page.texts.push({ x, y, text, ...o });
+  const put = (x: number, text: string, o: Partial<PdfText> = {}) => page.texts.push({ x, y, text, ...o });
 
-  t(L, inv.seller.name || 'Navirack Cloud', { size: 16, bold: true, color: INDIGO });
-  t(R, `FACTURE ${inv.number}`, { size: 14, bold: true, align: 'right' });
+  put(L, inv.seller.name || 'Navirack Cloud', { size: 16, bold: true, color: INDIGO });
+  put(R, t('INVOICE {number}', { number: inv.number }), { size: 14, bold: true, align: 'right' });
   y -= 18;
-  for (const l of (inv.seller.address || '').split('\n').filter(Boolean).slice(0, 4)) { t(L, l, { size: 9 }); y -= 12; }
-  if (inv.seller.tax_id) { t(L, `N° d'identification : ${inv.seller.tax_id}`, { size: 9 }); y -= 12; }
+  for (const l of (inv.seller.address || '').split('\n').filter(Boolean).slice(0, 4)) { put(L, l, { size: 9 }); y -= 12; }
+  if (inv.seller.tax_id) { put(L, t('Tax id: {id}', { id: inv.seller.tax_id }), { size: 9 }); y -= 12; }
   y = Math.min(y, 740);
-  const meta: [string, string][] = [['Émise le', day(inv.issued_at)], ['Échéance', day(inv.due_at)], ['Statut', STATUS_FR[inv.status] ?? inv.status]];
-  if (inv.paid_at) meta.push(['Payée le', day(inv.paid_at)]);
-  if (inv.period_start && inv.period_end) meta.push(['Période', `${day(inv.period_start)} → ${day(inv.period_end)}`]);
+  const meta: [string, string][] = [[t('Issued on'), day(inv.issued_at)], [t('Due date'), day(inv.due_at)], [t('Status'), STATUS_LABEL[inv.status] ?? inv.status]];
+  if (inv.paid_at) meta.push([t('Paid on'), day(inv.paid_at)]);
+  if (inv.period_start && inv.period_end) meta.push([t('Period'), `${day(inv.period_start)} → ${day(inv.period_end)}`]);
   let my = 760;
   for (const [k, v] of meta) { page.texts.push({ x: R, y: my, text: `${k} : ${v}`, size: 9, align: 'right' }); my -= 12; }
 
   y -= 20;
-  t(L, 'Facturé à', { size: 9, bold: true }); y -= 13;
-  for (const l of [inv.buyer.company, inv.buyer.name, inv.buyer.email, inv.buyer.country].filter(Boolean) as string[]) { t(L, l, { size: 10 }); y -= 13; }
+  put(L, t('Billed to'), { size: 9, bold: true }); y -= 13;
+  for (const l of [inv.buyer.company, inv.buyer.name, inv.buyer.email, inv.buyer.country].filter(Boolean) as string[]) { put(L, l, { size: 10 }); y -= 13; }
 
   const header = () => {
     y -= 18;
-    t(L, 'Désignation', { size: 9, bold: true }); t(370, 'Qté', { size: 9, bold: true, align: 'right' });
-    t(460, 'Prix unitaire', { size: 9, bold: true, align: 'right' }); t(R, 'Montant', { size: 9, bold: true, align: 'right' });
+    put(L, t('Description'), { size: 9, bold: true }); put(370, t('Qty'), { size: 9, bold: true, align: 'right' });
+    put(460, t('Unit price'), { size: 9, bold: true, align: 'right' }); put(R, t('Amount'), { size: 9, bold: true, align: 'right' });
     y -= 6; page.lines.push({ x1: L, y1: y, x2: R, y2: y }); y -= 14;
   };
   header();
   for (const line of inv.lines) {
     const parts = wrap(line.label, 58);
-    if (y - parts.length * 12 < 90) { page = { texts: [], lines: [], rects: band() }; pages.push(page); y = 790; t(L, `Facture ${inv.number} (suite)`, { size: 9 }); header(); }
-    t(370, String(line.quantity), { size: 10, align: 'right' });
-    t(460, money(line.unit_cents, inv.currency), { size: 10, align: 'right' });
-    t(R, money(line.total_cents, inv.currency), { size: 10, align: 'right' });
-    for (const p of parts) { t(L, p, { size: 10 }); y -= 12; }
+    if (y - parts.length * 12 < 90) { page = { texts: [], lines: [], rects: band() }; pages.push(page); y = 790; put(L, t('Invoice {number} (continued)', { number: inv.number }), { size: 9 }); header(); }
+    put(370, String(line.quantity), { size: 10, align: 'right' });
+    put(460, money(line.unit_cents, inv.currency), { size: 10, align: 'right' });
+    put(R, money(line.total_cents, inv.currency), { size: 10, align: 'right' });
+    for (const p of parts) { put(L, p, { size: 10 }); y -= 12; }
     y -= 4;
   }
   page.lines.push({ x1: 330, y1: y + 6, x2: R, y2: y + 6 });
   y -= 10;
-  t(460, 'Total', { size: 11, bold: true, align: 'right' }); t(R, money(inv.total_cents, inv.currency), { size: 11, bold: true, align: 'right' });
+  put(460, t('Total'), { size: 11, bold: true, align: 'right' }); put(R, money(inv.total_cents, inv.currency), { size: 11, bold: true, align: 'right' });
   y -= 30;
-  if (inv.status === 'void') { t(L, 'Cette facture a été annulée.', { size: 10, bold: true }); y -= 14; }
-  page.texts.push({ x: L, y: 50, text: `${inv.seller.name || 'Navirack Cloud'} — facture ${inv.number}. Montants en ${inv.currency}.`, size: 8 });
-  return buildPdf(pages, `Facture ${inv.number}`);
+  if (inv.status === 'void') { put(L, t('This invoice was voided.'), { size: 10, bold: true }); y -= 14; }
+  page.texts.push({ x: L, y: 50, text: t('{seller}, invoice {number}. Amounts in {currency}.', { seller: inv.seller.name || 'Navirack Cloud', number: inv.number, currency: inv.currency }), size: 8 });
+  return buildPdf(pages, t('Invoice {number}', { number: inv.number }));
 }

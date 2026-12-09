@@ -9,6 +9,7 @@ import { createHmac } from 'node:crypto';
 import type { Queryable } from '../db/index.js';
 import { randomToken, safeEqual, sha256 } from '../lib/crypto.js';
 import { HttpError } from '../lib/http.js';
+import { t } from '../lib/i18n.js';
 
 export const IMPERSONATION_TTL_SECONDS = 60;
 const PREFIX = 'gsmc-impersonate-1.';
@@ -30,15 +31,15 @@ export async function issueLink(q: Queryable, appKey: Buffer, p: { customerId: n
 /** Consumes a link for the panel that presents it. Throws 401/409 when invalid, expired, already used or for another panel. */
 export async function redeemLink(q: Queryable, appKey: Buffer, token: string, panelId: number, ip: string | null, now: Date) {
   const [payload, sig] = token.split('.');
-  if (!payload || !sig || !safeEqual(sig, mac(appKey, payload))) throw new HttpError(401, 'Lien de connexion invalide', 'invalid_link');
+  if (!payload || !sig || !safeEqual(sig, mac(appKey, payload))) throw new HttpError(401, t('Invalid sign-in link'), 'invalid_link');
   let p: any;
-  try { p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { throw new HttpError(401, 'Lien de connexion invalide', 'invalid_link'); }
-  if (p.panel_id !== panelId) throw new HttpError(401, 'Lien de connexion destiné à un autre panneau', 'invalid_link');
+  try { p = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')); } catch { throw new HttpError(401, t('Invalid sign-in link'), 'invalid_link'); }
+  if (p.panel_id !== panelId) throw new HttpError(401, t('Sign-in link meant for another panel'), 'invalid_link');
   const row = (await q.query(`UPDATE impersonation_tokens SET used_at=$3, used_ip=$4 WHERE jti_hash=$1 AND panel_id=$2 AND used_at IS NULL AND expires_at > $3 RETURNING *`,
     [sha256(String(p.jti)), panelId, now, ip])).rows[0];
   if (!row) {
     const known = (await q.query(`SELECT used_at FROM impersonation_tokens WHERE jti_hash=$1`, [sha256(String(p.jti))])).rows[0];
-    throw new HttpError(409, known?.used_at ? 'Lien de connexion déjà utilisé' : 'Lien de connexion expiré', known?.used_at ? 'link_used' : 'link_expired');
+    throw new HttpError(409, known?.used_at ? t('Sign-in link already used') : t('Sign-in link expired'), known?.used_at ? 'link_used' : 'link_expired');
   }
   const c = (await q.query(`SELECT id, email FROM customers WHERE id=$1`, [row.customer_id])).rows[0];
   return { customer_id: c.id, customer_email: c.email, staff: p.staff as { name: string; email: string }, reason: row.reason as string, staff_id: row.staff_id as number | null };
