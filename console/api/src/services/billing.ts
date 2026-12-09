@@ -13,6 +13,7 @@ import type { PaymentMethod, ProviderEvent } from '../providers/types.js';
 import { openAlert, resolveAlerts } from './alerts.js';
 import { addEvent, statusAfterSuspension, suspendCustomer, unsuspendCustomer } from './customers.js';
 import { getSettings, type Settings } from './settings.js';
+import { t } from '../lib/i18n.js';
 
 const DAY = 86_400_000;
 const SYSTEM: AuditActor = { system: 'billing' };
@@ -80,7 +81,7 @@ export async function createInvoice(q: Queryable, settings: Settings, input: {
   if (input.applyCredits !== false && total > 0) {
     const balance = await creditBalance(q, input.customerId, input.currency);
     applied = Math.min(Math.max(0, balance), total);
-    if (applied > 0) { lines.push({ label: 'Crédit appliqué', quantity: 1, unit_cents: -applied, total_cents: -applied }); total -= applied; }
+    if (applied > 0) { lines.push({ label: t('Credit applied'), quantity: 1, unit_cents: -applied, total_cents: -applied }); total -= applied; }
   }
   const customer = (await q.query(`SELECT id, email, name, company, country FROM customers WHERE id=$1`, [input.customerId])).rows[0];
   const number = await nextNumber(q, settings.invoice_prefix, input.now.getUTCFullYear());
@@ -95,16 +96,16 @@ export async function createInvoice(q: Queryable, settings: Settings, input: {
   for (const l of lines) {
     await q.query(`INSERT INTO invoice_lines (invoice_id, position, label, quantity, unit_cents, total_cents) VALUES ($1,$2,$3,$4,$5,$6)`, [inv.id, pos++, l.label, l.quantity, l.unit_cents, l.total_cents]);
   }
-  if (applied > 0) await q.query(`INSERT INTO credits (customer_id, amount_cents, currency, reason, invoice_id) VALUES ($1,$2,$3,$4,$5)`, [input.customerId, -applied, input.currency, `Appliqué à la facture ${number}`, inv.id]);
-  await addEvent(q, input.customerId, 'invoice.issued', `Facture ${number} émise : ${fmtMoney(Math.max(0, total), input.currency)}`, { invoice_id: inv.id }, true, input.now);
+  if (applied > 0) await q.query(`INSERT INTO credits (customer_id, amount_cents, currency, reason, invoice_id) VALUES ($1,$2,$3,$4,$5)`, [input.customerId, -applied, input.currency, t('Applied to invoice {number}', { number }), inv.id]);
+  await addEvent(q, input.customerId, 'invoice.issued', t('Invoice {number} issued: {value}', { number, value: fmtMoney(Math.max(0, total), input.currency) }), { invoice_id: inv.id }, true, input.now);
   return inv;
 }
 
 /** Lines of a renewal for a plan and a server count. */
 export function renewalLines(plan: PlanPrice & { name: string }, servers: number, start: Date, end: Date): LineInput[] {
   const extra = Math.max(0, servers - plan.included_servers);
-  const lines: LineInput[] = [{ label: `${plan.name} — du ${fmtDay(start)} au ${fmtDay(end)} (${plan.included_servers} serveurs inclus)`, quantity: 1, unit_cents: plan.base_cents }];
-  if (extra > 0) lines.push({ label: `Serveurs supplémentaires (${servers} serveurs actifs)`, quantity: extra, unit_cents: plan.extra_server_cents });
+  const lines: LineInput[] = [{ label: t('{name}: from {value} to {value2} ({included_servers} servers included)', { name: plan.name, value: fmtDay(start), value2: fmtDay(end), included_servers: plan.included_servers }), quantity: 1, unit_cents: plan.base_cents }];
+  if (extra > 0) lines.push({ label: t('Extra servers ({servers} active servers)', { servers }), quantity: extra, unit_cents: plan.extra_server_cents });
   return lines;
 }
 
@@ -123,7 +124,7 @@ export async function settleInvoice(q: Queryable, invoiceId: number, now: Date, 
     const stillOverdue = (await q.query(`SELECT 1 FROM invoices WHERE customer_id=$1 AND status='open' AND due_at < $2 LIMIT 1`, [c.id, now])).rows.length > 0;
     if (!stillOverdue) await unsuspendCustomer(q, c.id, actor, now);
   }
-  await addEvent(q, inv.customer_id, 'invoice.paid', `Facture ${inv.number} payée`, { invoice_id: inv.id }, true, now);
+  await addEvent(q, inv.customer_id, 'invoice.paid', t('Invoice {number} paid', { number: inv.number }), { invoice_id: inv.id }, true, now);
   return inv;
 }
 
@@ -140,10 +141,10 @@ export async function recordPayment(q: Queryable, p: {
 /** A failed collection: alert, subscription and customer past due (suspension comes later, by date). */
 export async function paymentFailed(q: Queryable, inv: any, reason: string, now: Date) {
   const c = (await q.query(`SELECT email FROM customers WHERE id=$1`, [inv.customer_id])).rows[0];
-  await openAlert(q, 'payment_failed', `invoice:${inv.id}`, 'warning', `Paiement de la facture ${inv.number} (${c?.email ?? 'client'}) refusé : ${reason}`, now);
+  await openAlert(q, 'payment_failed', `invoice:${inv.id}`, 'warning', t('Payment of invoice {number} ({value}) refused: {reason}', { number: inv.number, value: c?.email ?? 'client', reason }), now);
   if (inv.subscription_id) await q.query(`UPDATE subscriptions SET status='past_due' WHERE id=$1 AND status IN ('active','trialing')`, [inv.subscription_id]);
   await q.query(`UPDATE customers SET status='past_due' WHERE id=$1 AND status IN ('active','trialing')`, [inv.customer_id]);
-  await addEvent(q, inv.customer_id, 'payment.failed', `Paiement de la facture ${inv.number} refusé`, { invoice_id: inv.id, reason }, true, now);
+  await addEvent(q, inv.customer_id, 'payment.failed', t('Payment of invoice {number} refused', { number: inv.number }), { invoice_id: inv.id, reason }, true, now);
 }
 
 /** Applies a verified provider event (inside the webhook transaction). */
@@ -157,7 +158,7 @@ export async function applyProviderEvent(q: Queryable, provider: string, ev: Pro
       if (dup) return;
       const pay = await recordPayment(q, { customerId: inv.customer_id, invoiceId: inv.id, amount_cents: ev.amount_cents, currency: ev.currency, provider, provider_ref: ev.provider_ref, method: ev.method, status: 'succeeded', now });
       if (ev.currency === inv.currency && ev.amount_cents >= inv.total_cents) await settleInvoice(q, inv.id, now, actor);
-      else await openAlert(q, 'payment_failed', `payment:${pay.id}`, 'warning', `Paiement ${ev.provider_ref} (${fmtMoney(ev.amount_cents, ev.currency)}) incomplet : inférieur à la facture ${inv.number} (${fmtMoney(inv.total_cents, inv.currency)})`, now);
+      else await openAlert(q, 'payment_failed', `payment:${pay.id}`, 'warning', t('Payment {provider_ref} ({value}) incomplete: less than invoice {number} ({value2})', { provider_ref: ev.provider_ref, value: fmtMoney(ev.amount_cents, ev.currency), number: inv.number, value2: fmtMoney(inv.total_cents, inv.currency) }), now);
       await audit(q, actor, 'payment.succeeded', `invoice:${inv.id}`, { payment_id: pay.id, amount_cents: ev.amount_cents, currency: ev.currency });
     } else {
       const pay = await recordPayment(q, { customerId: inv.customer_id, invoiceId: inv.id, amount_cents: ev.amount_cents, currency: ev.currency, provider, provider_ref: ev.provider_ref, method: ev.method, status: 'failed', failure_reason: ev.failure_reason, now });
@@ -173,7 +174,7 @@ export async function applyProviderEvent(q: Queryable, provider: string, ev: Pro
     if ((await q.query(`SELECT 1 FROM refunds WHERE payment_id=$1 AND provider_ref=$2`, [pay.id, ev.refund_ref])).rows.length) return;
     const amount = Math.min(ev.amount_cents, pay.amount_cents - pay.refunded_cents);
     if (amount <= 0) return;
-    await q.query(`INSERT INTO refunds (payment_id, amount_cents, reason, provider_ref, created_at) VALUES ($1,$2,$3,$4,$5)`, [pay.id, amount, 'Remboursement signalé par le prestataire', ev.refund_ref, now]);
+    await q.query(`INSERT INTO refunds (payment_id, amount_cents, reason, provider_ref, created_at) VALUES ($1,$2,$3,$4,$5)`, [pay.id, amount, t('Refund reported by the provider'), ev.refund_ref, now]);
     await q.query(`UPDATE payments SET refunded_cents=refunded_cents+$2, status=CASE WHEN refunded_cents+$2 >= amount_cents THEN 'refunded' ELSE status END WHERE id=$1`, [pay.id, amount]);
     await audit(q, actor, 'payment.refunded', `payment:${pay.id}`, { amount_cents: amount });
   }
@@ -196,14 +197,14 @@ async function collect(ctx: Ctx, q: Queryable, inv: any, settings: Settings, now
   if (!provider?.charge || !provider.configured()) {
     // No off-session charge (mobile money, merchant-of-record checkouts, manual): the customer pays from the link
     // of the reminder; the suspension date still applies.
-    await addEvent(q, inv.customer_id, 'invoice.reminder', `Rappel de paiement de la facture ${inv.number} (relance ${attempts})`, { invoice_id: inv.id }, true, now);
+    await addEvent(q, inv.customer_id, 'invoice.reminder', t('Payment reminder for invoice {number} (reminder {attempts})', { number: inv.number, attempts }), { invoice_id: inv.id }, true, now);
     return;
   }
   const r = await provider.charge(inv, customer, sub.provider_ref);
   if (r.status === 'pending') return;
   await recordPayment(q, { customerId: inv.customer_id, invoiceId: inv.id, amount_cents: inv.total_cents, currency: inv.currency, provider: provider.name, provider_ref: r.provider_ref, method: r.method, status: r.status, failure_reason: r.failure_reason, now });
   if (r.status === 'succeeded') await settleInvoice(q, inv.id, now, SYSTEM);
-  else await paymentFailed(q, inv, r.failure_reason ?? 'Paiement refusé', now);
+  else await paymentFailed(q, inv, r.failure_reason ?? t('Payment refused'), now);
   await audit(q, SYSTEM, `payment.${r.status}`, `invoice:${inv.id}`, { attempt: attempts });
 }
 
@@ -224,7 +225,7 @@ export async function runBilling(ctx: Ctx, now = ctx.now()): Promise<BillingRepo
         const end = new Date(s.current_period_end);
         if (s.cancel_at_period_end || s.customer_status === 'closed') {
           await q.query(`UPDATE subscriptions SET status='canceled', canceled_at=$2 WHERE id=$1`, [s.id, end]);
-          await addEvent(q, s.customer_id, 'subscription.canceled', 'Abonnement terminé à la fin de la période', { subscription_id: s.id }, true, now);
+          await addEvent(q, s.customer_id, 'subscription.canceled', t('Subscription ended at the end of the period'), { subscription_id: s.id }, true, now);
           await audit(q, SYSTEM, 'subscription.ended', `subscription:${s.id}`, {});
           report.canceled++;
           return;
@@ -260,7 +261,7 @@ export async function runBilling(ctx: Ctx, now = ctx.now()): Promise<BillingRepo
      WHERE i.status='open' AND i.due_at <= $1 AND c.status NOT IN ('suspended','closed')`, [limit])).rows;
   for (const { customer_id } of late) {
     await ctx.db.tx(async (q) => {
-      if (await suspendCustomer(q, customer_id, `Facture impayée depuis plus de ${settings.dunning.suspend_after_days} jours`, SYSTEM, true, now)) report.suspended++;
+      if (await suspendCustomer(q, customer_id, t('Invoice unpaid for more than {suspend_after_days} days', { suspend_after_days: settings.dunning.suspend_after_days }), SYSTEM, true, now)) report.suspended++;
     });
   }
   return report;

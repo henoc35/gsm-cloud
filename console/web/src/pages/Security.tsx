@@ -7,6 +7,7 @@ import { useMe } from '../auth';
 import { CopyButton, ErrorBox, PageHeader, useToast, When } from '../components/ui';
 import { CodeInput, passkeyError } from './Login';
 import { encode } from 'uqr';
+import { t } from '../i18n';
 
 /** QR code drawn in the browser from the otpauth:// URI (the API returns the URI, not an image; nothing leaves the page). */
 function QrCode({ text, label }: { text: string; label: string }) {
@@ -35,11 +36,11 @@ function TotpCard({ forced }: { forced?: boolean }) {
   const start = useMutation({ mutationFn: () => post<TotpSetup>('/auth/totp/setup'), onSuccess: (r) => { setSetup(r); setCode(''); } });
   const enable = useMutation({
     mutationFn: () => post('/auth/totp/enable', { code }),
-    onSuccess: () => { toast('Application d’authentification activée'); setSetup(null); refreshMe(); },
+    onSuccess: () => { toast(t('Authenticator app turned on')); setSetup(null); refreshMe(); },
   });
   const disable = useMutation({
     mutationFn: () => post('/auth/totp/disable', { code: disableCode }),
-    onSuccess: () => { toast('Application d’authentification désactivée'); setDisableCode(''); refreshMe(); },
+    onSuccess: () => { toast(t('Authenticator app turned off')); setDisableCode(''); refreshMe(); },
   });
   const qr = setup?.qr_data_url ?? setup?.qr;
   const uri = setup?.otpauth_url ?? setup?.uri;
@@ -48,33 +49,33 @@ function TotpCard({ forced }: { forced?: boolean }) {
       <h2 id="totp-title" className="mb-1 flex items-center gap-2 font-semibold"><Smartphone className="h-4 w-4 text-stone-500" aria-hidden />Application d'authentification (TOTP)</h2>
       {me.mfa.totp ? (
         <>
-          <p className="mb-3 flex items-center gap-1.5 text-sm text-emerald-800"><CheckCircle2 className="h-4 w-4" aria-hidden />Activée.</p>
+          <p className="mb-3 flex items-center gap-1.5 text-sm text-emerald-800"><CheckCircle2 className="h-4 w-4" aria-hidden />{t('On.')}</p>
           {me.mfa.passkeys > 0 ? (
             <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); disable.mutate(); }}>
-              <div className="w-44"><CodeInput id="totp-off" label="Code actuel pour désactiver" value={disableCode} onChange={setDisableCode} /></div>
-              <button className="btn-danger" disabled={disable.isPending || disableCode.length !== 6}>Désactiver</button>
+              <div className="w-44"><CodeInput id="totp-off" label={t('Current code to turn off')} value={disableCode} onChange={setDisableCode} /></div>
+              <button className="btn-danger" disabled={disable.isPending || disableCode.length !== 6}>{t('Turn off')}</button>
             </form>
-          ) : <p className="text-xs text-stone-500">Ajoutez une clé d'accès avant de pouvoir désactiver l'application : un second facteur reste obligatoire.</p>}
+          ) : <p className="text-xs text-stone-500">{t('Add a passkey before you can turn off the app: a second factor is still required.')}</p>}
           <div className="mt-2"><ErrorBox error={disable.error} /></div>
         </>
       ) : !setup ? (
         <>
-          <p className="mb-3 text-sm text-stone-600">Aegis, Google Authenticator, Microsoft Authenticator, 1Password… Un code à 6 chiffres vous sera demandé à chaque connexion.</p>
-          <button className={forced ? 'btn-primary' : 'btn-ghost'} onClick={() => start.mutate()} disabled={start.isPending}>{start.isPending ? 'Préparation…' : 'Configurer l’application'}</button>
+          <p className="mb-3 text-sm text-stone-600">{t('Aegis, Google Authenticator, Microsoft Authenticator, 1Password… A 6-digit code will be asked at each sign-in.')}</p>
+          <button className={forced ? 'btn-primary' : 'btn-ghost'} onClick={() => start.mutate()} disabled={start.isPending}>{start.isPending ? t('Preparing…') : t('Set up the app')}</button>
           <div className="mt-2"><ErrorBox error={start.error} /></div>
         </>
       ) : (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); enable.mutate(); }}>
-          <p className="text-sm text-stone-600">1. Scannez ce QR code avec votre application.</p>
-          {qr && /^data:image\//.test(qr) ? <img src={qr} alt="QR code de configuration" className="h-44 w-44 rounded border border-stone-200 bg-white p-1" />
-            : uri ? <QrCode text={uri} label="QR code de configuration" />
-            : <p className="text-sm text-amber-800">L'API n'a pas fourni d'adresse otpauth : saisissez la clé ci-dessous.</p>}
-          {setup.secret && <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">Clé à saisir : <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono">{setup.secret}</code><CopyButton text={setup.secret} /></div>}
-          <div className="w-44"><CodeInput id="totp-on" label="2. Code à 6 chiffres affiché" value={code} onChange={setCode} autoFocus /></div>
+          <p className="text-sm text-stone-600">{t('1. Scan this QR code with your app.')}</p>
+          {qr && /^data:image\//.test(qr) ? <img src={qr} alt={t('Setup QR code')} className="h-44 w-44 rounded border border-stone-200 bg-white p-1" />
+            : uri ? <QrCode text={uri} label={t('Setup QR code')} />
+            : <p className="text-sm text-amber-800">{t('The API did not provide an otpauth address: enter the key below.')}</p>}
+          {setup.secret && <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">{t('Key to type:')}{' '}<code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono">{setup.secret}</code><CopyButton text={setup.secret} /></div>}
+          <div className="w-44"><CodeInput id="totp-on" label={t('2. 6-digit code shown')} value={code} onChange={setCode} autoFocus /></div>
           <ErrorBox error={enable.error} />
           <div className="flex gap-2">
-            <button className="btn-primary" disabled={enable.isPending || code.length !== 6}>{enable.isPending ? 'Vérification…' : 'Activer'}</button>
-            <button type="button" className="btn-ghost" onClick={() => setSetup(null)}>Annuler</button>
+            <button className="btn-primary" disabled={enable.isPending || code.length !== 6}>{enable.isPending ? t('Checking…') : t('Turn on')}</button>
+            <button type="button" className="btn-ghost" onClick={() => setSetup(null)}>{t('Cancel')}</button>
           </div>
         </form>
       )}
@@ -98,40 +99,40 @@ function PasskeysCard({ forced }: { forced?: boolean }) {
       const options = await post('/auth/passkeys/register/options');
       let response;
       try { response = await startRegistration({ optionsJSON: options }); } catch (e) { throw passkeyError(e); }
-      return post('/auth/passkeys/register/verify', { name: name.trim() || 'Clé d’accès', response });
+      return post('/auth/passkeys/register/verify', { name: name.trim() || t('Passkey'), response });
     },
-    onSuccess: () => { toast("Clé d'accès ajoutée"); setName(''); refresh(); },
+    onSuccess: () => { toast(t('Passkey added')); setName(''); refresh(); },
   });
-  const remove = useMutation({ mutationFn: (id: string | number) => del(`/auth/passkeys/${id}`), onSuccess: () => { toast("Clé d'accès supprimée"); refresh(); } });
+  const remove = useMutation({ mutationFn: (id: string | number) => del(`/auth/passkeys/${id}`), onSuccess: () => { toast(t('Passkey deleted')); refresh(); } });
   const rows = items(list.data as any) as PasskeyRow[];
   const lastFactor = !me.mfa.totp && me.mfa.passkeys <= 1;
   return (
     <section id="cles" className="card p-5" aria-labelledby="pk-title">
-      <h2 id="pk-title" className="mb-1 flex items-center gap-2 font-semibold"><KeyRound className="h-4 w-4 text-stone-500" aria-hidden />Clés d'accès</h2>
-      <p className="mb-3 text-sm text-stone-600">Empreinte, visage, code de l'appareil ou clé de sécurité (FIDO2). Elles servent de second facteur et permettent la connexion sans code e-mail.</p>
-      {!supported ? <p className="text-sm text-stone-500">Ce navigateur ne prend pas en charge les clés d'accès.</p> : (
+      <h2 id="pk-title" className="mb-1 flex items-center gap-2 font-semibold"><KeyRound className="h-4 w-4 text-stone-500" aria-hidden />{t('Passkeys')}</h2>
+      <p className="mb-3 text-sm text-stone-600">{t('Fingerprint, face, device code or security key (FIDO2). They act as a second factor and allow sign-in without an e-mail code.')}</p>
+      {!supported ? <p className="text-sm text-stone-500">{t('This browser does not support passkeys.')}</p> : (
         <form className="mb-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
-          <div className="min-w-0 flex-1"><label className="label" htmlFor="pk-name">Nom de la clé</label>
-            <input id="pk-name" className="input" placeholder="ex. YubiKey bureau" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></div>
-          <button className={forced ? 'btn-ghost' : 'btn-primary'} disabled={add.isPending}>{add.isPending ? "En attente de l'appareil…" : "Ajouter une clé d'accès"}</button>
+          <div className="min-w-0 flex-1"><label className="label" htmlFor="pk-name">{t('Key name')}</label>
+            <input id="pk-name" className="input" placeholder={t('e.g. office YubiKey')} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></div>
+          <button className={forced ? 'btn-ghost' : 'btn-primary'} disabled={add.isPending}>{add.isPending ? t('Waiting for the device…') : t('Add a passkey')}</button>
         </form>
       )}
       <ErrorBox error={add.error ?? remove.error} />
       {!forced && (listMissing || list.isError ? (
-        <p className="text-sm text-stone-600">{me.mfa.passkeys} clé{me.mfa.passkeys > 1 ? 's' : ''} enregistrée{me.mfa.passkeys > 1 ? 's' : ''}.</p>
+        <p className="text-sm text-stone-600">{t('{count} passkey(s) registered.', { count: me.mfa.passkeys })}</p>
       ) : rows.length ? (
-        <ul className="divide-y divide-stone-100 text-sm" aria-label="Clés d'accès enregistrées">
+        <ul className="divide-y divide-stone-100 text-sm" aria-label={t('Registered passkeys')}>
           {rows.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2">
               <div className="min-w-0"><div className="font-medium">{p.name}</div>
-                <div className="text-xs text-stone-500">Ajoutée le <When iso={p.created_at} date /> · {p.last_used_at ? <>utilisée le <When iso={p.last_used_at} /></> : 'jamais utilisée'}</div></div>
-              <button className="btn-danger btn-sm" disabled={remove.isPending || lastFactor} title={lastFactor ? 'Dernier second facteur : ajoutez-en un autre avant de la supprimer' : undefined}
-                aria-label={`Supprimer la clé « ${p.name} »`}
-                onClick={() => { if (confirm(`Supprimer la clé d'accès « ${p.name} » ?`)) remove.mutate(p.id); }}>Supprimer</button>
+                <div className="text-xs text-stone-500">{t('Added on')}{' '}<When iso={p.created_at} date /> · {p.last_used_at ? <>{t('used on')}{' '}<When iso={p.last_used_at} /></> : t('never used')}</div></div>
+              <button className="btn-danger btn-sm" disabled={remove.isPending || lastFactor} title={lastFactor ? t('Last second factor: add another one before deleting it') : undefined}
+                aria-label={t('Delete the key "{name}"', { name: p.name })}
+                onClick={() => { if (confirm(t('Delete the passkey "{name}"?', { name: p.name }))) remove.mutate(p.id); }}>{t('Delete')}</button>
             </li>
           ))}
         </ul>
-      ) : <p className="text-sm text-stone-500">Aucune clé d'accès.</p>)}
+      ) : <p className="text-sm text-stone-500">{t('No passkeys.')}</p>)}
     </section>
   );
 }
@@ -140,7 +141,7 @@ export function SecurityPage() {
   const me = useMe();
   return (
     <>
-      <PageHeader title="Double authentification" subtitle={`${me.name} · ${me.email}`} />
+      <PageHeader title={t('Two-factor authentication')} subtitle={`${me.name} · ${me.email}`} />
       <div className="grid max-w-5xl gap-4 lg:grid-cols-2"><TotpCard /><PasskeysCard /></div>
     </>
   );
@@ -154,12 +155,12 @@ export function EnrolPage() {
     <div className="min-h-screen bg-stone-50 px-4 py-8">
       <main className="mx-auto max-w-4xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold">Activez la double authentification</h1>
-          <button className="btn-ghost" onClick={() => logout.mutate()}><LogOut className="h-4 w-4" aria-hidden />Se déconnecter</button>
+          <h1 className="text-lg font-semibold">{t('Turn on two-factor authentication')}</h1>
+          <button className="btn-ghost" onClick={() => logout.mutate()}><LogOut className="h-4 w-4" aria-hidden />{t('Sign out')}</button>
         </div>
         <div className="mb-4 flex gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
           <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <p>Bonjour {me.name}. La console donne accès aux comptes et à la facturation de tous les clients : un second facteur est <b>obligatoire</b> pour chaque membre de l'équipe. Configurez l'application d'authentification ou une clé d'accès (idéalement les deux) pour continuer.</p>
+          <p>{t('Hello {name}. The console gives access to the accounts and billing of every customer: a second factor is', { name: me.name })} <b>{t('required')}</b> {t('for every team member. Set up the authenticator app or a passkey (ideally both) to continue.')}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2"><TotpCard forced /><PasskeysCard forced /></div>
       </main>

@@ -11,9 +11,10 @@ import { invoicePdf } from '../services/pdf.js';
 import { getSettings } from '../services/settings.js';
 import { id, PERM, staff } from './guard.js';
 import { count, INVOICE_SQL, invoiceView, PAYMENT_SQL, paymentView, planView, SUBSCRIPTION_SQL, subscriptionView } from './views.js';
+import { t } from '../lib/i18n.js';
 
 const CURRENCIES = ['USD', 'XOF', 'EUR'] as const;
-const reason = z.string().trim().min(3, 'Indiquez un motif (3 caractères au moins)').max(500);
+const reason = z.string().trim().min(3, t('Give a reason (at least 3 characters)')).max(500);
 const dateQ = z.iso.datetime({ offset: true }).or(z.iso.date()).optional();
 
 export function registerBilling(app: FastifyInstance, ctx: Ctx) {
@@ -21,7 +22,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
 
   // ---------------------------------------------------------------- plans
   const planBody = z.object({
-    code: z.string().trim().regex(/^[a-z0-9][a-z0-9-]{1,40}$/, 'Code : minuscules, chiffres et tirets'),
+    code: z.string().trim().regex(/^[a-z0-9][a-z0-9-]{1,40}$/, t('Code: lower case, digits and hyphens')),
     name: z.string().trim().min(1).max(100),
     base_cents: z.number().int().min(0).max(100_000_000),
     included_servers: z.number().int().min(0).max(10_000),
@@ -40,7 +41,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
   app.post('/api/plans', async (req, reply) => {
     const a = staff(req, PERM.plans);
     const b = planBody.parse(req.body);
-    if ((await db.query(`SELECT 1 FROM plans WHERE code=$1`, [b.code])).rows.length) throw conflict('Ce code de plan existe déjà');
+    if ((await db.query(`SELECT 1 FROM plans WHERE code=$1`, [b.code])).rows.length) throw conflict(t('This plan code already exists'));
     const p = await db.tx(async (q) => {
       const r = (await q.query(`INSERT INTO plans (code, name, base_cents, included_servers, extra_server_cents, currency, interval, active, edition)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`, [b.code, b.name, b.base_cents, b.included_servers, b.extra_server_cents, b.currency, b.interval, b.active, b.edition])).rows[0];
@@ -58,7 +59,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const p = (await db.query(`SELECT * FROM plans WHERE id=$1`, [pid])).rows[0];
     if (!p) throw notFound('Plan');
     const inUse = (await db.query(`SELECT 1 FROM subscriptions WHERE plan_id=$1 AND status <> 'canceled' LIMIT 1`, [pid])).rows.length > 0;
-    if (inUse && ((b.currency && b.currency !== p.currency) || (b.interval && b.interval !== p.interval))) throw conflict('Plan utilisé par des abonnements : la devise et la périodicité ne peuvent pas changer', 'plan_in_use');
+    if (inUse && ((b.currency && b.currency !== p.currency) || (b.interval && b.interval !== p.interval))) throw conflict(t('Plan used by subscriptions: currency and billing period cannot change'), 'plan_in_use');
     const sets: string[] = []; const vals: unknown[] = [pid];
     for (const [k, v] of Object.entries(b)) { vals.push(v); sets.push(`${k}=$${vals.length}`); }
     const r = sets.length ? await db.tx(async (q) => {
@@ -72,7 +73,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
   // ---------------------------------------------------------------- subscriptions
   async function getSub(sid: number) {
     const s = (await db.query(`${SUBSCRIPTION_SQL} WHERE s.id=$1`, [sid])).rows[0];
-    if (!s) throw notFound('Abonnement');
+    if (!s) throw notFound(t('Subscription'));
     return s;
   }
 
@@ -100,14 +101,14 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const settings = await getSettings(db);
     const result = await db.tx(async (q) => {
       const s = (await q.query(`SELECT * FROM subscriptions WHERE id=$1 FOR UPDATE`, [sid])).rows[0];
-      if (!s) throw notFound('Abonnement');
-      if (s.status === 'canceled') throw conflict('Abonnement résilié', 'subscription_canceled');
-      if (s.plan_id === b.plan_id) throw conflict('L\'abonnement est déjà sur ce plan', 'same_plan');
+      if (!s) throw notFound(t('Subscription'));
+      if (s.status === 'canceled') throw conflict(t('Subscription cancelled'), 'subscription_canceled');
+      if (s.plan_id === b.plan_id) throw conflict(t('The subscription is already on this plan'), 'same_plan');
       const oldPlan = (await q.query(`SELECT * FROM plans WHERE id=$1`, [s.plan_id])).rows[0];
       const plan = (await q.query(`SELECT * FROM plans WHERE id=$1`, [b.plan_id])).rows[0];
       if (!plan) throw notFound('Plan');
-      if (!plan.active) throw unprocessable('Ce plan n\'est plus proposé', 'plan_inactive');
-      if (b.prorate && plan.currency !== s.currency && s.status !== 'trialing') throw unprocessable('Proratisation impossible entre deux devises : changez sans proratiser', 'currency_mismatch');
+      if (!plan.active) throw unprocessable(t('This plan is no longer offered'), 'plan_inactive');
+      if (b.prorate && plan.currency !== s.currency && s.status !== 'trialing') throw unprocessable(t('Proration is impossible between two currencies: change without prorating'), 'currency_mismatch');
       const servers = await activeServers(q, s.customer_id);
       const newAmount = periodAmount(plan, servers);
       let start = new Date(s.current_period_start), end = new Date(s.current_period_end);
@@ -128,20 +129,20 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
           const inv = await createInvoice(q, settings, {
             customerId: s.customer_id, subscriptionId: s.id, currency: plan.currency, kind: 'proration', periodStart: now, periodEnd: end, now,
             lines: [
-              { label: `${plan.name} — prorata jusqu'au ${end.toISOString().slice(0, 10)}`, quantity: 1, unit_cents: charge },
-              { label: `Crédit au prorata — ${oldPlan.name}`, quantity: 1, unit_cents: -p.credit_cents },
+              { label: t('{name}: prorated until {value}', { name: plan.name, value: end.toISOString().slice(0, 10) }), quantity: 1, unit_cents: charge },
+              { label: t('Prorated credit: {name}', { name: oldPlan.name }), quantity: 1, unit_cents: -p.credit_cents },
             ],
           });
           proration.invoice_id = inv.id;
         } else if (proration.net_cents < 0) {
           const cr = (await q.query(`INSERT INTO credits (customer_id, amount_cents, currency, reason, staff_id, created_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id`,
-            [s.customer_id, -proration.net_cents, plan.currency, `Prorata : passage de ${oldPlan.name} à ${plan.name}`, a.id, now])).rows[0];
+            [s.customer_id, -proration.net_cents, plan.currency, t('Proration: change from {name} to {name2}', { name: oldPlan.name, name2: plan.name }), a.id, now])).rows[0];
           proration.credit_id = cr.id;
         }
       }
       await q.query(`UPDATE subscriptions SET plan_id=$2, amount_cents=$3, currency=$4, servers_billed=$5, current_period_start=$6, current_period_end=$7 WHERE id=$1`,
         [s.id, plan.id, newAmount, plan.currency, servers, start, end]);
-      await addEvent(q, s.customer_id, 'subscription.plan_changed', `Plan changé : ${oldPlan.name} → ${plan.name}`, { from: oldPlan.code, to: plan.code }, true, now);
+      await addEvent(q, s.customer_id, 'subscription.plan_changed', t('Plan changed: {name} → {name2}', { name: oldPlan.name, name2: plan.name }), { from: oldPlan.code, to: plan.code }, true, now);
       await audit(q, a, 'subscription.change_plan', `subscription:${s.id}`, { from: oldPlan.code, to: plan.code, prorate: b.prorate, ...proration });
       return { ...proration, preview: false, new_amount_cents: newAmount, currency: plan.currency, servers, period_start: start, period_end: end };
     });
@@ -154,12 +155,12 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const b = z.object({ at_period_end: z.boolean().default(true), reason }).parse(req.body);
     const sid = id(req);
     const s = await getSub(sid);
-    if (s.status === 'canceled') throw conflict('Abonnement déjà résilié', 'subscription_canceled');
+    if (s.status === 'canceled') throw conflict(t('Subscription already cancelled'), 'subscription_canceled');
     const now = ctx.now();
     await db.tx(async (q) => {
       if (b.at_period_end) await q.query(`UPDATE subscriptions SET cancel_at_period_end=TRUE, cancel_reason=$2 WHERE id=$1`, [sid, b.reason]);
       else await q.query(`UPDATE subscriptions SET status='canceled', canceled_at=$2, cancel_reason=$3, cancel_at_period_end=FALSE WHERE id=$1`, [sid, now, b.reason]);
-      await addEvent(q, s.customer_id, 'subscription.cancel', b.at_period_end ? 'Résiliation programmée à la fin de la période' : 'Abonnement résilié', { reason: b.reason }, true, now);
+      await addEvent(q, s.customer_id, 'subscription.cancel', b.at_period_end ? t('Cancellation scheduled at the end of the period') : t('Subscription cancelled'), { reason: b.reason }, true, now);
       await audit(q, a, 'subscription.cancel', `subscription:${sid}`, { at_period_end: b.at_period_end, reason: b.reason });
     });
     return subscriptionView(await getSub(sid));
@@ -171,8 +172,8 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const s = await getSub(sid);
     const now = ctx.now();
     const cust = (await db.query(`SELECT status FROM customers WHERE id=$1`, [s.customer_id])).rows[0];
-    if (cust.status === 'closed') throw conflict('Compte fermé', 'customer_closed');
-    if (s.status !== 'canceled' && !s.cancel_at_period_end) throw conflict('Cet abonnement n\'est pas résilié', 'not_canceled');
+    if (cust.status === 'closed') throw conflict(t('Account closed'), 'customer_closed');
+    if (s.status !== 'canceled' && !s.cancel_at_period_end) throw conflict(t('This subscription is not cancelled'), 'not_canceled');
     const settings = await getSettings(db);
     await db.tx(async (q) => {
       if (s.status !== 'canceled') {
@@ -189,7 +190,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
         await q.query(`UPDATE subscriptions SET status='active', canceled_at=NULL, cancel_reason=NULL, cancel_at_period_end=FALSE, current_period_start=$2, current_period_end=$3, servers_billed=$4, amount_cents=$5 WHERE id=$1`,
           [sid, now, end, servers, periodAmount(plan, servers)]);
       }
-      await addEvent(q, s.customer_id, 'subscription.resume', 'Abonnement repris', {}, true, now);
+      await addEvent(q, s.customer_id, 'subscription.resume', t('Subscription resumed'), {}, true, now);
       await audit(q, a, 'subscription.resume', `subscription:${sid}`);
     });
     return subscriptionView(await getSub(sid));
@@ -198,7 +199,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
   // ---------------------------------------------------------------- invoices
   async function getInvoice(iid: number) {
     const i = (await db.query(`${INVOICE_SQL} WHERE i.id=$1`, [iid])).rows[0];
-    if (!i) throw notFound('Facture');
+    if (!i) throw notFound(t('Invoice'));
     return i;
   }
 
@@ -243,17 +244,17 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const iid = id(req);
     const b = z.object({ reason: reason.optional() }).parse(req.body ?? {});
     const i = await getInvoice(iid);
-    if (!['open', 'draft', 'uncollectible'].includes(i.status)) throw conflict(i.status === 'paid' ? 'Facture payée : remboursez le paiement plutôt que d\'annuler' : 'Facture déjà annulée', 'invalid_status');
+    if (!['open', 'draft', 'uncollectible'].includes(i.status)) throw conflict(i.status === 'paid' ? t('Paid invoice: refund the payment instead of voiding') : t('Invoice already voided'), 'invalid_status');
     const now = ctx.now();
     await db.tx(async (q) => {
       await q.query(`UPDATE invoices SET status='void', voided_at=$2, next_attempt_at=NULL WHERE id=$1`, [iid, now]);
       // Credits applied to it go back to the balance.
       await q.query(`INSERT INTO credits (customer_id, amount_cents, currency, reason, invoice_id, staff_id, created_at)
-        SELECT customer_id, -amount_cents, currency, $2, invoice_id, $3, $4 FROM credits WHERE invoice_id=$1 AND amount_cents < 0`, [iid, `Facture ${i.number} annulée`, a.id, now]);
+        SELECT customer_id, -amount_cents, currency, $2, invoice_id, $3, $4 FROM credits WHERE invoice_id=$1 AND amount_cents < 0`, [iid, t('Invoice {number} cancelled', { number: i.number }), a.id, now]);
       await q.query(`UPDATE alerts SET resolved_at=$2 WHERE kind='payment_failed' AND target=$1 AND resolved_at IS NULL`, [`invoice:${iid}`, now]);
       const st = await statusAfterSuspension(q, i.customer_id, now);
       await q.query(`UPDATE customers SET status=$2 WHERE id=$1 AND status='past_due'`, [i.customer_id, st]);
-      await addEvent(q, i.customer_id, 'invoice.void', `Facture ${i.number} annulée`, { invoice_id: iid }, true, now);
+      await addEvent(q, i.customer_id, 'invoice.void', t('Invoice {number} voided', { number: i.number }), { invoice_id: iid }, true, now);
       await audit(q, a, 'invoice.void', `invoice:${iid}`, { reason: b.reason ?? null });
     });
     return invoiceView(await getInvoice(iid));
@@ -264,7 +265,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const iid = id(req);
     const b = z.object({ method: z.enum(['card', 'mobile_money', 'bank', 'manual']), reference: z.string().trim().min(1).max(200) }).parse(req.body);
     const i = await getInvoice(iid);
-    if (!['open', 'draft', 'uncollectible'].includes(i.status)) throw conflict(i.status === 'paid' ? 'Facture déjà payée' : 'Facture annulée', 'invalid_status');
+    if (!['open', 'draft', 'uncollectible'].includes(i.status)) throw conflict(i.status === 'paid' ? t('Invoice already paid') : t('Invoice voided'), 'invalid_status');
     const now = ctx.now();
     await db.tx(async (q) => {
       const p = await recordPayment(q, { customerId: i.customer_id, invoiceId: iid, amount_cents: i.total_cents, currency: i.currency, provider: 'manual', provider_ref: b.reference, method: b.method, status: 'succeeded', now });
@@ -279,12 +280,12 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const iid = id(req);
     const b = z.object({ provider: z.enum([...REAL_PROVIDERS, 'fake']) }).parse(req.body);
     const i = await getInvoice(iid);
-    if (i.status !== 'open') throw conflict('Seule une facture à payer peut recevoir un lien de paiement', 'invalid_status');
+    if (i.status !== 'open') throw conflict(t('Only an open invoice can get a payment link'), 'invalid_status');
     const provider = ctx.providers[b.provider as ProviderName];
     const settings = await getSettings(db);
     const enabled = b.provider === 'fake' ? !!provider : settings.providers[b.provider as (typeof REAL_PROVIDERS)[number]].enabled;
-    if (!provider || !enabled || !provider.configured()) throw unprocessable('Ce prestataire de paiement n\'est pas activé', 'provider_disabled');
-    if (!provider.currencies.includes(i.currency)) throw unprocessable(`Ce prestataire n'accepte pas la devise ${i.currency}`, 'currency_unsupported');
+    if (!provider || !enabled || !provider.configured()) throw unprocessable(t('This payment provider is not enabled'), 'provider_disabled');
+    if (!provider.currencies.includes(i.currency)) throw unprocessable(t('This provider does not accept the {currency} currency', { currency: i.currency }), 'currency_unsupported');
     const c = (await db.query(`SELECT id, email, name, country, phone FROM customers WHERE id=$1`, [i.customer_id])).rows[0];
     const base = ctx.cfg.publicUrl;
     try {
@@ -321,14 +322,14 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const pid = id(req);
     const b = z.object({ amount_cents: z.number().int().min(1).max(100_000_000), reason }).parse(req.body);
     const p = (await db.query(`SELECT * FROM payments WHERE id=$1`, [pid])).rows[0];
-    if (!p) throw notFound('Paiement');
-    if (p.status !== 'succeeded') throw conflict('Seul un paiement réussi peut être remboursé', 'invalid_status');
+    if (!p) throw notFound(t('Payment'));
+    if (p.status !== 'succeeded') throw conflict(t('Only a successful payment can be refunded'), 'invalid_status');
     const left = p.amount_cents - p.refunded_cents;
-    if (b.amount_cents > left) throw unprocessable(`Au plus ${fmtMoney(left, p.currency)} peuvent encore être remboursés`, 'amount_too_high');
+    if (b.amount_cents > left) throw unprocessable(t('At most {value} can still be refunded', { value: fmtMoney(left, p.currency) }), 'amount_too_high');
     let result: { provider_ref: string | null; status: 'succeeded' | 'pending' | 'manual' } = { provider_ref: null, status: 'manual' };
     if (p.provider !== 'manual') {
       const provider = ctx.providers[p.provider as ProviderName];
-      if (!provider || !provider.configured()) throw unprocessable('Prestataire de ce paiement non configuré : remboursement impossible depuis la console', 'provider_disabled');
+      if (!provider || !provider.configured()) throw unprocessable(t('Provider of this payment not configured: refund impossible from the console'), 'provider_disabled');
       try { result = await provider.refund(p, b.amount_cents, b.reason); } catch (e) {
         if (e instanceof ProviderError) throw new HttpError(422, e.message, 'provider_error');
         throw e;
@@ -338,14 +339,14 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     const refund = await db.tx(async (q) => {
       const r = (await q.query(`INSERT INTO refunds (payment_id, amount_cents, reason, provider_ref, staff_id, created_at) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`, [pid, b.amount_cents, b.reason, result.provider_ref, a.id, now])).rows[0];
       await q.query(`UPDATE payments SET refunded_cents=refunded_cents+$2, status=CASE WHEN refunded_cents+$2 >= amount_cents THEN 'refunded' ELSE status END WHERE id=$1`, [pid, b.amount_cents]);
-      await addEvent(q, p.customer_id, 'payment.refund', `Remboursement de ${fmtMoney(b.amount_cents, p.currency)}`, { payment_id: pid }, true, now);
+      await addEvent(q, p.customer_id, 'payment.refund', t('Refund of {value}', { value: fmtMoney(b.amount_cents, p.currency) }), { payment_id: pid }, true, now);
       await audit(q, a, 'payment.refund', `payment:${pid}`, { amount_cents: b.amount_cents, reason: b.reason, provider_status: result.status });
       return r;
     });
     const pay = (await db.query(`${PAYMENT_SQL} WHERE p.id=$1`, [pid])).rows[0];
     return {
       payment: paymentView(pay), refund: { id: refund.id, amount_cents: refund.amount_cents, provider_ref: refund.provider_ref, status: result.status },
-      notice: result.status === 'manual' && p.provider !== 'manual' ? 'Ce prestataire n\'a pas d\'API de remboursement : effectuez le remboursement depuis son tableau de bord. Il est enregistré dans la console.' : null,
+      notice: result.status === 'manual' && p.provider !== 'manual' ? t('This provider has no refund API: refund from its dashboard. It is recorded in the console.') : null,
     };
   });
 

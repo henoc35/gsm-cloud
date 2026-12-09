@@ -8,15 +8,16 @@ import { addInterval } from '../services/billing.js';
 import { buildRequest, DEFAULT_FEATURES, matchesRequest, payloadSchema, verifyLicenceFile } from '../services/licences.js';
 import { id, PERM, staff } from './guard.js';
 import { count, licenceView } from './views.js';
+import { t } from '../lib/i18n.js';
 
-const reason = z.string().trim().min(3, 'Indiquez un motif (3 caractères au moins)').max(500);
+const reason = z.string().trim().min(3, t('Give a reason (at least 3 characters)')).max(500);
 
 export function registerLicences(app: FastifyInstance, ctx: Ctx) {
   const { db } = ctx;
 
   async function getLicence(lid: number) {
     const l = (await db.query(`SELECT * FROM licences WHERE id=$1`, [lid])).rows[0];
-    if (!l) throw notFound('Licence');
+    if (!l) throw notFound(t('Licence'));
     return l;
   }
 
@@ -48,7 +49,7 @@ export function registerLicences(app: FastifyInstance, ctx: Ctx) {
       features: z.array(z.string().regex(/^[a-z][a-z0-9_.-]{0,40}$/)).max(64).default(DEFAULT_FEATURES).transform((f) => [...new Set(f)]),
       months: z.number().int().min(1).max(36),
     }).parse(req.body);
-    if (b.customer_id && !(await db.query(`SELECT 1 FROM customers WHERE id=$1`, [b.customer_id])).rows.length) throw notFound('Client');
+    if (b.customer_id && !(await db.query(`SELECT 1 FROM customers WHERE id=$1`, [b.customer_id])).rows.length) throw notFound(t('Customer'));
     const now = ctx.now();
     let expires = now;
     for (let i = 0; i < b.months; i++) expires = addInterval(expires, 'month', now.getUTCDate());
@@ -76,7 +77,7 @@ export function registerLicences(app: FastifyInstance, ctx: Ctx) {
     const lid = id(req);
     const b = z.object({ licence_file: z.string().min(1).max(16 * 1024) }).parse(req.body);
     const l = await getLicence(lid);
-    if (l.status !== 'pending') throw conflict(l.status === 'revoked' ? 'Licence révoquée' : 'Le fichier signé de cette licence est déjà déposé', 'invalid_status');
+    if (l.status !== 'pending') throw conflict(l.status === 'revoked' ? t('Licence revoked') : t('The signed file of this licence is already uploaded'), 'invalid_status');
     const v = verifyLicenceFile(b.licence_file, ctx.cfg.licencePublicKeys);
     if (!v.ok) {
       await audit(db, a, 'licence.upload_refused', `licence:${lid}`, { error: v.error });
@@ -102,8 +103,8 @@ export function registerLicences(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/licences/:id/file', async (req, reply) => {
     const a = staff(req, PERM.licences);
     const l = await getLicence(id(req));
-    if (!l.signed_file) throw notFound('Fichier signé');
-    if (l.status === 'revoked') throw conflict('Licence révoquée : le fichier n\'est plus délivré', 'licence_revoked');
+    if (!l.signed_file) throw notFound(t('Signed file'));
+    if (l.status === 'revoked') throw conflict(t('Licence revoked: the file is no longer delivered'), 'licence_revoked');
     await audit(db, a, 'licence.download', `licence:${l.id}`);
     return reply.header('content-type', 'application/json; charset=utf-8').header('content-disposition', `attachment; filename="licence-${l.licence_id}.json"`).send(l.signed_file + '\n');
   });
@@ -113,7 +114,7 @@ export function registerLicences(app: FastifyInstance, ctx: Ctx) {
     const lid = id(req);
     const b = z.object({ reason }).parse(req.body);
     const l = await getLicence(lid);
-    if (l.status === 'revoked') throw conflict('Licence déjà révoquée', 'invalid_status');
+    if (l.status === 'revoked') throw conflict(t('Licence already revoked'), 'invalid_status');
     const r = await db.tx(async (q) => {
       const row = (await q.query(`UPDATE licences SET status='revoked', revoked_at=$2, revoke_reason=$3 WHERE id=$1 RETURNING *`, [lid, ctx.now(), b.reason])).rows[0];
       await q.query(`UPDATE alerts SET resolved_at=$2 WHERE kind IN ('licence_expiry','licence_overuse') AND target=$1 AND resolved_at IS NULL`, [`licence:${lid}`, ctx.now()]);

@@ -18,6 +18,7 @@
 import { createHmac } from 'node:crypto';
 import { randomToken, safeEqual } from '../lib/crypto.js';
 import { callJson, header, ProviderError, type FetchFn, type PaymentProvider, type ProviderEvent, type WebhookInput } from './types.js';
+import { t } from '../lib/i18n.js';
 
 const API = 'https://api-checkout.cinetpay.com/v2';
 export const CINETPAY_FIELDS = ['cpm_site_id', 'cpm_trans_id', 'cpm_trans_date', 'cpm_amount', 'cpm_currency', 'signature', 'payment_method', 'cel_phone_num',
@@ -50,18 +51,18 @@ export class CinetPayProvider implements PaymentProvider {
   configured() { return !!(this.env.CINETPAY_API_KEY && this.env.CINETPAY_SITE_ID && this.env.CINETPAY_SECRET_KEY); }
 
   async createCheckout(req: Parameters<PaymentProvider['createCheckout']>[0]) {
-    if (!this.currencies.includes(req.invoice.currency)) throw new ProviderError('cinetpay', 'CinetPay n\'accepte ici que des factures en XOF ou XAF');
+    if (!this.currencies.includes(req.invoice.currency)) throw new ProviderError('cinetpay', t('CinetPay only accepts invoices in XOF or XAF here'));
     const transaction_id = `gsmc${req.invoice.id}x${randomToken(6).replace(/[^A-Za-z0-9]/g, '')}`;
     const r = await callJson('cinetpay', this.f, `${API}/payment`, {
       body: {
         apikey: this.env.CINETPAY_API_KEY, site_id: this.env.CINETPAY_SITE_ID, transaction_id,
         amount: cinetpayAmount(req.invoice.total_cents, req.invoice.currency), currency: req.invoice.currency,
-        description: `Facture ${req.invoice.number}`.replace(/[#/$_&]/g, ' '),
+        description: t('Invoice {number}', { number: req.invoice.number }).replace(/[#/$_&]/g, ' '),
         notify_url: req.notifyUrl, return_url: req.successUrl, channels: 'MOBILE_MONEY', lang: 'fr', metadata: String(req.invoice.id),
       },
     });
     const url = r?.data?.payment_url;
-    if (!url) throw new ProviderError('cinetpay', 'Réponse inattendue de CinetPay');
+    if (!url) throw new ProviderError('cinetpay', t('Unexpected answer from CinetPay'));
     return { url: String(url), provider_ref: transaction_id };
   }
 
@@ -86,7 +87,7 @@ export class CinetPayProvider implements PaymentProvider {
     const invoice_id = Number(d.metadata ?? fields.cpm_custom) || null;
     const events: ProviderEvent[] = [];
     if (r?.code === '00' && status === 'ACCEPTED') events.push({ type: 'payment.succeeded', provider_ref: tx, invoice_id, amount_cents, currency, method: 'mobile_money' });
-    else if (status === 'REFUSED') events.push({ type: 'payment.failed', provider_ref: tx, invoice_id, amount_cents, currency, method: 'mobile_money', failure_reason: String(fields.cpm_error_message || r?.message || 'Paiement refusé').slice(0, 120) });
+    else if (status === 'REFUSED') events.push({ type: 'payment.failed', provider_ref: tx, invoice_id, amount_cents, currency, method: 'mobile_money', failure_reason: String(fields.cpm_error_message || r?.message || t('Payment refused')).slice(0, 120) });
     // The final status is part of the key: a WAITING notification never blocks the later ACCEPTED one.
     return { event_id: `${tx}:${status || 'unknown'}`, type: status || 'unknown', events };
   }

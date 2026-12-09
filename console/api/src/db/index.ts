@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 import pg from 'pg';
+import { t } from '../lib/i18n.js';
 
 export interface Queryable {
   query<T = any>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
@@ -80,7 +81,7 @@ export async function migrate(db: Db): Promise<{ from: number | null; to: number
   const row = (await db.query(`SELECT value FROM console_meta WHERE key='schema_version'`)).rows[0];
   const from = row ? Number(row.value) : null;
   if (from !== null && from > SCHEMA_VERSION && process.env.CONSOLE_ALLOW_DOWNGRADE !== '1') {
-    throw new DowngradeError(`Les données ont été créées par une version plus récente de la console (schéma ${from}) que celle-ci (schéma ${SCHEMA_VERSION}).`);
+    throw new DowngradeError(t('The data was created by a newer version of the console (schema {from}) than this one (schema {SCHEMA_VERSION}).', { from, SCHEMA_VERSION }));
   }
   const sql = schemaSql()
     .split('\n')

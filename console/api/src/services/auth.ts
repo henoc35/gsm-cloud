@@ -11,6 +11,7 @@ import { audit } from '../lib/audit.js';
 import { randomToken, sha256 } from '../lib/crypto.js';
 import { HttpError } from '../lib/http.js';
 import { templates, type Mailer } from './mail.js';
+import { t } from '../lib/i18n.js';
 
 export type Stage = 'mfa' | 'enrol' | 'full';
 export const PRE_SESSION_MINUTES = 10;
@@ -26,7 +27,7 @@ async function overLimit(q: Queryable, kind: string, key: string, max: number, w
 export const hit = (q: Queryable, kind: string, key: string) => q.query(`INSERT INTO auth_throttle (kind, key) VALUES ($1,$2)`, [kind, key]);
 
 export async function throttle(q: Queryable, kind: string, key: string, max: number, windowSeconds: number) {
-  if (await overLimit(q, kind, key, max, windowSeconds)) throw new HttpError(429, 'Trop de tentatives : réessayez dans quelques minutes', 'rate_limited');
+  if (await overLimit(q, kind, key, max, windowSeconds)) throw new HttpError(429, t('Too many attempts: try again in a few minutes'), 'rate_limited');
   await hit(q, kind, key);
 }
 
@@ -79,9 +80,9 @@ export async function requestCode(q: Queryable, mailer: Mailer, appKey: Buffer, 
   const ipKey = ip ?? 'unknown';
   const addr = addressKey(email);
   await q.query(`DELETE FROM auth_throttle WHERE at < now() - interval '1 day'`);
-  if (await overLimit(q, 'code_ip', ipKey, EMAIL_CODE.perIp, EMAIL_CODE.perIpWindowSeconds)) throw new HttpError(429, 'Trop de demandes depuis cette adresse : réessayez dans quelques minutes', 'rate_limited');
-  if (await overLimit(q, 'code_addr', addr, 1, EMAIL_CODE.resendSeconds)) throw new HttpError(429, 'Un code vient d\'être demandé : patientez une minute avant d\'en redemander un', 'rate_limited');
-  if (await overLimit(q, 'code_addr', addr, EMAIL_CODE.perAddressHour, 3600)) throw new HttpError(429, 'Trop de codes demandés pour cette adresse : réessayez plus tard', 'rate_limited');
+  if (await overLimit(q, 'code_ip', ipKey, EMAIL_CODE.perIp, EMAIL_CODE.perIpWindowSeconds)) throw new HttpError(429, t('Too many requests from this address: try again in a few minutes'), 'rate_limited');
+  if (await overLimit(q, 'code_addr', addr, 1, EMAIL_CODE.resendSeconds)) throw new HttpError(429, t('A code was just requested: wait a minute before asking for another one'), 'rate_limited');
+  if (await overLimit(q, 'code_addr', addr, EMAIL_CODE.perAddressHour, 3600)) throw new HttpError(429, t('Too many codes requested for this address: try again later'), 'rate_limited');
   await hit(q, 'code_ip', ipKey);
   await hit(q, 'code_addr', addr);
   const staff = (await q.query(`SELECT * FROM staff WHERE lower(email)=lower($1) AND NOT disabled`, [email.trim()])).rows[0];
@@ -96,12 +97,12 @@ export async function requestCode(q: Queryable, mailer: Mailer, appKey: Buffer, 
 /** Checks the e-mail code. Each check uses one of its 5 attempts; success consumes it. Returns the staff row. */
 export async function verifyCode(q: Queryable, appKey: Buffer, email: string, code: string, ip: string | null) {
   const ipKey = ip ?? 'unknown';
-  if (await overLimit(q, 'code_fail_ip', ipKey, EMAIL_CODE.failuresPerIp, EMAIL_CODE.perIpWindowSeconds)) throw new HttpError(429, 'Trop de tentatives depuis cette adresse : réessayez dans quelques minutes', 'rate_limited');
+  if (await overLimit(q, 'code_fail_ip', ipKey, EMAIL_CODE.failuresPerIp, EMAIL_CODE.perIpWindowSeconds)) throw new HttpError(429, t('Too many attempts from this address: try again in a few minutes'), 'rate_limited');
   const staff = (await q.query(`SELECT * FROM staff WHERE lower(email)=lower($1) AND NOT disabled`, [email.trim()])).rows[0];
   const fail = async (reason: string): Promise<never> => {
     await hit(q, 'code_fail_ip', ipKey);
     await audit(q, staff ? { id: staff.id, email: staff.email, name: staff.name, role: staff.role, ip } : { system: 'auth', ip }, 'auth.code_failed', staff ? `staff:${staff.id}` : null, { reason });
-    throw new HttpError(401, 'Code invalide ou expiré', 'invalid_code');
+    throw new HttpError(401, t('Invalid or expired code'), 'invalid_code');
   };
   const digits = code.replace(/\s/g, '');
   if (!staff) return fail('unknown');

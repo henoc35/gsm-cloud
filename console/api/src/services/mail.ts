@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import nodemailer from 'nodemailer';
 import { renderMailHtml } from './mail-html.js';
+import { t } from '../lib/i18n.js';
 
 export interface Mail { to: string; subject: string; text: string }
 export interface Mailer { send(m: Mail): Promise<void> }
@@ -34,15 +35,15 @@ export function smtpMailer(url: string, from: string): Mailer {
 
 export const templates = {
   loginCode: (name: string, code: string) => ({
-    subject: `Code de connexion à la console Navirack Cloud : ${code}`,
-    text: `Bonjour ${name},\n\nVotre code de connexion à la console Navirack Cloud est : ${code}\n\nIl est valable 10 minutes. Si vous n'avez pas demandé ce code, ignorez ce message et prévenez le propriétaire de la console.\n`,
+    subject: t('Navirack Cloud console sign-in code: {code}', { code }),
+    text: t('Hello {name},\n\nYour Navirack Cloud console sign-in code is: {code}\n\nIt is valid for 10 minutes. If you did not ask for this code, ignore this message and warn the console owner.\n', { name, code }),
   }),
   invite: (name: string, url: string, by: string) => ({
-    subject: 'Invitation à la console Navirack Cloud',
-    text: `Bonjour ${name},\n\n${by} vous a ajouté(e) à l'équipe de la console Navirack Cloud.\nConnectez-vous sur ${url} avec cette adresse e-mail : un code vous sera envoyé, puis vous configurerez un second facteur (application d'authentification ou clé d'accès), obligatoire.\n`,
+    subject: t('Invitation to the Navirack Cloud console'),
+    text: t('Hello {name},\n\n{by} added you to the Navirack Cloud console team.\nSign in at {url} with this e-mail address: a code will be sent to you, then you will set up a second factor (authenticator app or passkey), which is mandatory.\n', { name, by, url }),
   }),
   factorAdded: (name: string, what: string) => ({
-    subject: 'Nouveau second facteur sur votre compte de la console Navirack Cloud',
-    text: `Bonjour ${name},\n\n${what} vient d'être ajouté(e) à votre compte. Si ce n'est pas vous, prévenez immédiatement le propriétaire de la console.\n`,
+    subject: t('New second factor on your Navirack Cloud console account'),
+    text: t('Hello {name},\n\n{what} was just added to your account. If this was not you, warn the console owner at once.\n', { name, what }),
   }),
 };

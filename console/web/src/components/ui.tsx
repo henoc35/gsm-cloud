@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { AlertTriangle, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, ChevronLeft, ChevronRight, CircleDashed, Clock, MinusCircle, X, XCircle } from 'lucide-react';
 import { ApiError, type CustomerRef } from '../api';
 import { fmtDate, fmtDateTime, money, utc } from '../format';
+import { t } from '../i18n';
 
 // ---------- statuses: icon + label + colour, so colour is never the only signal ----------
 type Tone = 'ok' | 'warn' | 'bad' | 'info' | 'muted';
@@ -15,19 +16,19 @@ const TONE: Record<Tone, [string, typeof CheckCircle2]> = {
 };
 const STATUS: Record<string, [string, Tone]> = {
   // customers / subscriptions
-  trialing: ['Essai', 'info'], active: ['Actif', 'ok'], past_due: ['Impayé', 'warn'], suspended: ['Suspendu', 'bad'], closed: ['Fermé', 'muted'],
-  canceled: ['Résilié', 'muted'],
+  trialing: [t('Trial'), 'info'], active: [t('Active'), 'ok'], past_due: [t('Unpaid'), 'warn'], suspended: [t('Suspended'), 'bad'], closed: [t('Closed'), 'muted'],
+  canceled: [t('Cancelled'), 'muted'],
   // invoices
-  draft: ['Brouillon', 'muted'], open: ['À payer', 'info'], paid: ['Payée', 'ok'], void: ['Annulée', 'muted'], uncollectible: ['Irrécouvrable', 'bad'],
+  draft: [t('Draft'), 'muted'], open: [t('To pay'), 'info'], paid: [t('Paid'), 'ok'], void: [t('Voided'), 'muted'], uncollectible: [t('Uncollectible'), 'bad'],
   // payments
-  succeeded: ['Réussi', 'ok'], failed: ['Échec', 'bad'], refunded: ['Remboursé', 'muted'], pending: ['En attente', 'info'],
+  succeeded: [t('Succeeded'), 'ok'], failed: [t('Failed'), 'bad'], refunded: [t('Refunded'), 'muted'], pending: [t('Pending'), 'info'],
   // servers / panels
-  online: ['En ligne', 'ok'], offline: ['Hors ligne', 'bad'], provisioning: ['Création…', 'info'], error: ['Erreur', 'bad'],
-  running: ['En service', 'ok'], upgrading: ['Mise à jour…', 'info'], restarting: ['Redémarrage…', 'info'],
+  online: [t('Online'), 'ok'], offline: [t('Offline'), 'bad'], provisioning: [t('Creating…'), 'info'], error: [t('Error'), 'bad'],
+  running: [t('In service'), 'ok'], upgrading: [t('Updating…'), 'info'], restarting: [t('Restarting…'), 'info'],
   // licences
-  expired: ['Expirée', 'warn'], revoked: ['Révoquée', 'bad'], unsigned: ['À signer', 'info'],
+  expired: [t('Expired'), 'warn'], revoked: [t('Revoked'), 'bad'], unsigned: [t('To sign'), 'info'],
   // alerts
-  info: ['Info', 'info'], warning: ['Avertissement', 'warn'], critical: ['Critique', 'bad'], resolved: ['Résolue', 'ok'],
+  info: ['Info', 'info'], warning: [t('Warning'), 'warn'], critical: [t('Critical'), 'bad'], resolved: [t('Resolved'), 'ok'],
 };
 export const statusLabel = (v: string) => STATUS[v]?.[0] ?? v;
 export function Status({ value, label }: { value: string; label?: string }) {
@@ -56,7 +57,7 @@ export function Empty({ children }: { children: ReactNode }) {
   return <div className="rounded-lg border border-dashed border-stone-300 bg-surface/60 p-6 text-center text-sm text-stone-500">{children}</div>;
 }
 
-export function Loading({ label = 'Chargement' }: { label?: string }) {
+export function Loading({ label = t('Loading') }: { label?: string }) {
   return (
     <div className="space-y-2 py-2" aria-busy="true" role="status" aria-label={label}>
       <div className="h-4 w-1/4 animate-pulse rounded bg-stone-200/70" />
@@ -145,7 +146,7 @@ export function Modal({ open, onClose, title, children, wide, footer }: {
         <div className="max-h-[85vh] overflow-y-auto p-5">
           <div className="mb-4 flex items-start justify-between gap-3">
             <h2 id={titleId} className="font-semibold">{title}</h2>
-            <button type="button" className="rounded p-0.5 text-stone-400 hover:text-stone-700 focus-visible:outline-2 focus-visible:outline-brand-500" onClick={onClose} aria-label="Fermer"><X className="h-4 w-4" /></button>
+            <button type="button" className="rounded p-0.5 text-stone-400 hover:text-stone-700 focus-visible:outline-2 focus-visible:outline-brand-500" onClick={onClose} aria-label={t('Close')}><X className="h-4 w-4" /></button>
           </div>
           {children}
           {footer && <div className="mt-5 flex flex-wrap justify-end gap-2">{footer}</div>}
@@ -198,7 +199,7 @@ const HIDE = { sm: 'hidden sm:table-cell', md: 'hidden md:table-cell', lg: 'hidd
  * Compact table. Rows with `href` are focusable: ↑/↓ move between rows, Enter opens. Sortable headers are buttons
  * exposing aria-sort.
  */
-export function DataTable<T>({ rows, columns, rowKey, href, sort, order, onSort, caption, empty = 'Aucun élément.' }: {
+export function DataTable<T>({ rows, columns, rowKey, href, sort, order, onSort, caption, empty = t('No items.') }: {
   rows: T[]; columns: Column<T>[]; rowKey: (r: T) => string | number; href?: (r: T) => string;
   sort?: string; order?: 'asc' | 'desc'; onSort?: (field: string) => void; caption: string; empty?: ReactNode;
 }) {
@@ -213,7 +214,7 @@ export function DataTable<T>({ rows, columns, rowKey, href, sort, order, onSort,
   return (
     <div className="card overflow-x-auto">
       <table className="w-full min-w-[36rem]">
-        <caption className="sr-only">{caption}{href ? ' — flèches haut et bas pour parcourir, Entrée pour ouvrir' : ''}</caption>
+        <caption className="sr-only">{caption}{href ? t(' : up and down arrows to browse, Enter to open') : ''}</caption>
         <thead className="bg-stone-50/80">
           <tr>
             {columns.map((c) => {
@@ -253,9 +254,9 @@ export function Pagination({ page, perPage, total, onPage }: { page: number; per
     <nav className="mt-2 flex items-center justify-between gap-2 text-sm text-stone-600" aria-label="Pagination">
       <span className="tabular">{from}–{to} sur {new Intl.NumberFormat('fr-FR').format(total)}</span>
       <div className="flex items-center gap-1">
-        <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Page précédente"><ChevronLeft className="h-4 w-4" /></button>
+        <button type="button" className="btn-ghost btn-sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label={t('Previous page')}><ChevronLeft className="h-4 w-4" /></button>
         <span className="tabular px-1" aria-current="page">Page {page} / {pages}</span>
-        <button type="button" className="btn-ghost btn-sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Page suivante"><ChevronRight className="h-4 w-4" /></button>
+        <button type="button" className="btn-ghost btn-sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label={t('Next page')}><ChevronRight className="h-4 w-4" /></button>
       </div>
     </nav>
   );
@@ -314,11 +315,11 @@ export function downloadText(name: string, text: string, type = 'application/jso
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function CopyButton({ text, label = 'Copier' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = t('Copy') }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button type="button" className="btn-ghost btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 1500); } catch { /* clipboard blocked */ } }}>
-      {done ? 'Copié' : label}
+      {done ? t('Copied') : label}
     </button>
   );
 }

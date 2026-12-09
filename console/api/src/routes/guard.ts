@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Actor, Role } from '../lib/audit.js';
 import { HttpError, forbidden } from '../lib/http.js';
 import type { SessionInfo } from '../services/auth.js';
+import { t } from '../lib/i18n.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -41,8 +42,8 @@ export const PERM = {
 /** A fully signed-in staff member (second factor done), optionally with one of the given roles. */
 export function staff(req: FastifyRequest, roles?: readonly Role[]): Actor {
   const s = req.sess;
-  if (!s) throw new HttpError(401, 'Non connecté', 'unauthenticated');
-  if (s.stage !== 'full') throw new HttpError(401, s.stage === 'enrol' ? 'Configurez d\'abord un second facteur' : 'Second facteur requis', s.stage === 'enrol' ? 'mfa_enrolment_required' : 'mfa_required');
+  if (!s) throw new HttpError(401, t('Not signed in'), 'unauthenticated');
+  if (s.stage !== 'full') throw new HttpError(401, s.stage === 'enrol' ? t('Set up a second factor first') : t('Second factor required'), s.stage === 'enrol' ? 'mfa_enrolment_required' : 'mfa_required');
   if (roles && !roles.includes(s.staff.role)) throw forbidden();
   return { id: s.staff.id, email: s.staff.email, name: s.staff.name, role: s.staff.role, ip: req.ip };
 }

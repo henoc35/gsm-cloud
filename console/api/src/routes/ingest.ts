@@ -8,6 +8,7 @@ import { resolveAlerts } from '../services/alerts.js';
 import { addEvent } from '../services/customers.js';
 import { redeemLink } from '../services/impersonation.js';
 import { panelFromToken } from '../services/panels.js';
+import { t } from '../lib/i18n.js';
 
 const pct = z.number().min(0).max(100).nullable().optional();
 const heartbeat = z.object({
@@ -47,7 +48,7 @@ export function registerIngest(app: FastifyInstance, ctx: Ctx) {
       if (p?.token_hash && p.token_hash === hitc.tokenHash) return p;
     }
     const panel = await panelFromToken(db, token);
-    if (!panel) throw new HttpError(401, 'Jeton de panneau invalide', 'invalid_panel_token');
+    if (!panel) throw new HttpError(401, t('Invalid panel token'), 'invalid_panel_token');
     if (cache.size > 5000) cache.clear();
     cache.set(key, { panelId: panel.id, tokenHash: panel.token_hash, until: Date.now() + 300_000 });
     return panel;
@@ -96,7 +97,7 @@ export function registerIngest(app: FastifyInstance, ctx: Ctx) {
     const now = ctx.now();
     return db.tx(async (q) => {
       const r = await redeemLink(q, ctx.cfg.appKey, b.token, panel.id, req.ip, now);
-      await addEvent(q, r.customer_id, 'impersonation.used', `Session ouverte par ${r.staff.name} (équipe Navirack Cloud)`, { reason: r.reason }, true, now);
+      await addEvent(q, r.customer_id, 'impersonation.used', t('Session opened by {name} (Navirack Cloud team)', { name: r.staff.name }), { reason: r.reason }, true, now);
       await audit(q, { system: `panel:${panel.id}`, ip: req.ip }, 'customer.impersonation_redeemed', `customer:${r.customer_id}`, { staff_id: r.staff_id });
       return { customer_id: r.customer_id, customer_email: r.customer_email, staff: r.staff, reason: r.reason, read_only: !!panel.read_only };
     });

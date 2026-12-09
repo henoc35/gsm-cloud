@@ -17,6 +17,7 @@
 import { createHmac } from 'node:crypto';
 import { randomToken, safeEqual } from '../lib/crypto.js';
 import { callJson, header, ProviderError, type ChargeResult, type FetchFn, type PaymentMethod, type PaymentProvider, type ProviderEvent, type WebhookInput } from './types.js';
+import { t } from '../lib/i18n.js';
 
 const API = 'https://api.paystack.co';
 const TOLERANCE_S = 300;
@@ -54,7 +55,7 @@ export class PaystackProvider implements PaymentProvider {
         metadata: { invoice_id: String(req.invoice.id), invoice_number: req.invoice.number, customer_id: String(req.customer.id) } },
     });
     const url = r?.data?.authorization_url;
-    if (!r?.status || !url) throw new ProviderError('paystack', 'Réponse inattendue de Paystack');
+    if (!r?.status || !url) throw new ProviderError('paystack', t('Unexpected answer from Paystack'));
     return { url: String(url), provider_ref: String(r.data.reference ?? reference) };
   }
 
@@ -78,7 +79,7 @@ export class PaystackProvider implements PaymentProvider {
   }
 
   async refund(payment: { provider_ref: string | null }, amount_cents: number) {
-    if (!payment.provider_ref) throw new ProviderError('paystack', 'Paiement sans référence Paystack');
+    if (!payment.provider_ref) throw new ProviderError('paystack', t('Payment without a Paystack reference'));
     const r = await callJson('paystack', this.f, `${API}/refund`, { headers: this.auth(), body: { transaction: payment.provider_ref, amount: amount_cents } });
     return { provider_ref: r?.data?.id ? String(r.data.id) : null, status: 'pending' as const };
   }
@@ -92,7 +93,7 @@ export class PaystackProvider implements PaymentProvider {
       });
       const st = r?.data?.status;
       if (st === 'success') return { status: 'succeeded', provider_ref: String(r.data.reference ?? reference), method: methodOf(r.data.channel) };
-      if (st === 'failed') return { status: 'failed', provider_ref: reference, method: 'card', failure_reason: String(r.data.gateway_response ?? 'Paiement refusé').slice(0, 120) };
+      if (st === 'failed') return { status: 'failed', provider_ref: reference, method: 'card', failure_reason: String(r.data.gateway_response ?? t('Payment refused')).slice(0, 120) };
       return { status: 'pending', provider_ref: reference, method: 'card' };
     } catch (e) {
       return { status: 'failed', provider_ref: reference, method: 'card', failure_reason: (e as Error).message };

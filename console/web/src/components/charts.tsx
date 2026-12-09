@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { fmtDay } from '../format';
+import { t } from '../i18n';
 
 function useWidth(min = 240) {
   const ref = useRef<HTMLDivElement>(null);
@@ -56,13 +57,13 @@ export function DailyColumns({ title, points, format, formatAxis = format, summa
     <figure className="min-w-0">
       <figcaption className="mb-1 flex items-baseline justify-between gap-2">
         <span className="text-sm font-medium text-stone-800">{title}</span>
-        <button type="button" className="text-xs text-stone-500 underline-offset-2 hover:underline" aria-expanded={table} onClick={() => setTable(!table)}>{table ? 'Voir le graphique' : 'Voir le tableau'}</button>
+        <button type="button" className="text-xs text-stone-500 underline-offset-2 hover:underline" aria-expanded={table} onClick={() => setTable(!table)}>{table ? t('Show the chart') : t('Show the table')}</button>
       </figcaption>
       <p className="mb-2 text-xs text-stone-500">{summary}</p>
       {table ? (
         <div className="max-h-[150px] overflow-y-auto rounded border border-stone-100">
           <table className="w-full text-xs"><caption className="sr-only">{title}</caption>
-            <thead><tr><th className="th py-1">Jour</th><th className="th py-1 text-right">Valeur</th></tr></thead>
+            <thead><tr><th className="th py-1">{t('Day')}</th><th className="th py-1 text-right">{t('Value')}</th></tr></thead>
             <tbody>{points.map((p) => <tr key={p.date}><td className="td py-0.5">{fmtDay(p.date)}</td><td className="td tabular py-0.5 text-right">{format(p.value)}</td></tr>)}</tbody>
           </table>
         </div>
@@ -70,7 +71,7 @@ export function DailyColumns({ title, points, format, formatAxis = format, summa
         <div ref={box} className="relative w-full overflow-hidden select-none" onMouseLeave={() => setHover(null)}
           onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - L) / band); setHover(i >= 0 && i < n ? i : null); }}>
           <svg width={w} height={H} role="img" tabIndex={0} onKeyDown={onKey} onFocus={() => setHover((h) => h ?? n - 1)} onBlur={() => setHover(null)}
-            aria-label={`${title}. ${summary}. Flèches gauche et droite pour lire chaque jour.`}
+            aria-label={t('{title}. {summary}. Left and right arrows read each day.', { title, summary })}
             className="rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
             {ticks.map((v, i) => (
               <g key={i}>

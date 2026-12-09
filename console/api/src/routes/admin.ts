@@ -10,6 +10,7 @@ import { OFFLINE_AFTER_MINUTES } from '../services/alerts.js';
 import { templates } from '../services/mail.js';
 import { getSettings, mergeSettings, saveSettings, settingsSchema } from '../services/settings.js';
 import { id, PERM, staff } from './guard.js';
+import { t } from '../lib/i18n.js';
 
 const DAY = 86_400_000;
 const dateQ = z.iso.datetime({ offset: true }).or(z.iso.date()).optional();
@@ -80,7 +81,7 @@ export function registerAdmin(app: FastifyInstance, ctx: Ctx) {
   app.post('/api/staff', async (req, reply) => {
     const a = staff(req, PERM.staff);
     const b = z.object({ email: z.string().trim().toLowerCase().email().max(254), name: z.string().trim().min(1).max(100), role: z.enum(ROLES as [string, ...string[]]) }).parse(req.body);
-    if ((await db.query(`SELECT 1 FROM staff WHERE lower(email)=$1`, [b.email])).rows.length) throw conflict('Un membre de l\'équipe a déjà cette adresse');
+    if ((await db.query(`SELECT 1 FROM staff WHERE lower(email)=$1`, [b.email])).rows.length) throw conflict(t('A team member already has this address'));
     const s = await db.tx(async (q) => {
       const r = (await q.query(`INSERT INTO staff (email, name, role, invited_by) VALUES ($1,$2,$3,$4) RETURNING *`, [b.email, b.name, b.role, a.id])).rows[0];
       await audit(q, a, 'staff.invite', `staff:${r.id}`, { email: b.email, role: b.role });
@@ -95,10 +96,10 @@ export function registerAdmin(app: FastifyInstance, ctx: Ctx) {
     const sid = id(req);
     const b = z.object({ name: z.string().trim().min(1).max(100).optional(), role: z.enum(ROLES as [string, ...string[]]).optional(), disabled: z.boolean().optional() }).strict().parse(req.body);
     const s = (await db.query(`SELECT * FROM staff WHERE id=$1`, [sid])).rows[0];
-    if (!s) throw notFound('Membre de l\'équipe');
-    if (sid === a.id && (b.role !== undefined && b.role !== s.role || b.disabled)) throw unprocessable('Vous ne pouvez pas changer votre propre rôle ni désactiver votre compte', 'self_change');
+    if (!s) throw notFound(t('Team member'));
+    if (sid === a.id && (b.role !== undefined && b.role !== s.role || b.disabled)) throw unprocessable(t('You cannot change your own role or disable your account'), 'self_change');
     const losesOwner = s.role === 'owner' && !s.disabled && ((b.role && b.role !== 'owner') || b.disabled);
-    if (losesOwner && (await owners()) <= 1) throw unprocessable('Il doit rester au moins un propriétaire actif', 'last_owner');
+    if (losesOwner && (await owners()) <= 1) throw unprocessable(t('At least one active owner must remain'), 'last_owner');
     await db.tx(async (q) => {
       await q.query(`UPDATE staff SET name=COALESCE($2,name), role=COALESCE($3,role), disabled=COALESCE($4,disabled) WHERE id=$1`, [sid, b.name ?? null, b.role ?? null, b.disabled ?? null]);
       // A change of rights ends the member's sessions.
@@ -111,10 +112,10 @@ export function registerAdmin(app: FastifyInstance, ctx: Ctx) {
   app.delete('/api/staff/:id', async (req, reply) => {
     const a = staff(req, PERM.staff);
     const sid = id(req);
-    if (sid === a.id) throw unprocessable('Vous ne pouvez pas supprimer votre propre compte', 'self_change');
+    if (sid === a.id) throw unprocessable(t('You cannot delete your own account'), 'self_change');
     const s = (await db.query(`SELECT * FROM staff WHERE id=$1`, [sid])).rows[0];
-    if (!s) throw notFound('Membre de l\'équipe');
-    if (s.role === 'owner' && !s.disabled && (await owners()) <= 1) throw unprocessable('Il doit rester au moins un propriétaire actif', 'last_owner');
+    if (!s) throw notFound(t('Team member'));
+    if (s.role === 'owner' && !s.disabled && (await owners()) <= 1) throw unprocessable(t('At least one active owner must remain'), 'last_owner');
     await db.tx(async (q) => {
       await q.query(`DELETE FROM staff WHERE id=$1`, [sid]);
       await audit(q, a, 'staff.delete', `staff:${sid}`, { email: s.email });
@@ -164,7 +165,7 @@ export function registerAdmin(app: FastifyInstance, ctx: Ctx) {
     const next = settingsSchema.parse(mergeSettings(current, body));
     for (const p of REAL_PROVIDERS) {
       if (next.providers[p].enabled && !current.providers[p].enabled && !ctx.providers[p]?.configured()) {
-        throw unprocessable(`Impossible d'activer ${p} : ses variables d'environnement ne sont pas définies sur le serveur`, 'provider_not_configured');
+        throw unprocessable(t('Cannot enable {p}: its environment variables are not set on the server', { p }), 'provider_not_configured');
       }
     }
     await db.tx(async (q) => {
@@ -189,8 +190,8 @@ export function registerAdmin(app: FastifyInstance, ctx: Ctx) {
     const a = staff(req, PERM.alerts);
     const aid = id(req);
     const al = (await db.query(`SELECT * FROM alerts WHERE id=$1`, [aid])).rows[0];
-    if (!al) throw notFound('Alerte');
-    if (al.resolved_at) throw conflict('Alerte déjà résolue', 'already_resolved');
+    if (!al) throw notFound(t('Alert'));
+    if (al.resolved_at) throw conflict(t('Alert already resolved'), 'already_resolved');
     const r = await db.tx(async (q) => {
       const row = (await q.query(`UPDATE alerts SET resolved_at=$2, resolved_by=$3 WHERE id=$1 RETURNING id, level, kind, message, target, created_at, resolved_at`, [aid, ctx.now(), a.id])).rows[0];
       await audit(q, a, 'alert.resolve', `alert:${aid}`, { kind: al.kind, target: al.target });

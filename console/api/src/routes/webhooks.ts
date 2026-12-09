@@ -4,6 +4,7 @@ import { audit } from '../lib/audit.js';
 import { HttpError, notFound } from '../lib/http.js';
 import { ProviderError, type ProviderName } from '../providers/types.js';
 import { applyProviderEvent } from '../services/billing.js';
+import { t } from '../lib/i18n.js';
 
 const NAMES = ['polar', 'paddle', 'paystack', 'cinetpay', 'fake'];
 
@@ -18,7 +19,7 @@ export async function registerWebhooks(app: FastifyInstance, ctx: Ctx) {
 
     const providerOf = (name: string) => {
       const p = NAMES.includes(name) ? ctx.providers[name as ProviderName] : undefined;
-      if (!p || !p.configured()) throw notFound('Prestataire');
+      if (!p || !p.configured()) throw notFound(t('Provider'));
       return p;
     };
 
@@ -35,15 +36,15 @@ export async function registerWebhooks(app: FastifyInstance, ctx: Ctx) {
       const input = { headers: req.headers as Record<string, string | string[] | undefined>, rawBody, now: ctx.now() };
       if (!provider.verifyWebhook(input)) {
         await audit(ctx.db, { system: `webhook:${name}`, ip: req.ip }, 'webhook.rejected', null, { reason: 'signature' });
-        throw new HttpError(401, 'Signature invalide', 'invalid_signature');
+        throw new HttpError(401, t('Invalid signature'), 'invalid_signature');
       }
       let parsed;
       try { parsed = await provider.parseWebhook(input); } catch (e) {
         // Provider API down (CinetPay check): 503 so that the provider retries later.
         if (e instanceof ProviderError) throw new HttpError(503, e.message, 'provider_unavailable');
-        throw new HttpError(400, 'Notification illisible', 'bad_payload');
+        throw new HttpError(400, t('Unreadable notification'), 'bad_payload');
       }
-      if (!parsed.event_id) throw new HttpError(400, 'Notification sans identifiant', 'bad_payload');
+      if (!parsed.event_id) throw new HttpError(400, t('Notification without an id'), 'bad_payload');
       return ctx.db.tx(async (q) => {
         const fresh = (await q.query(`INSERT INTO webhook_events (provider, event_id, type, received_at) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING RETURNING event_id`,
           [name, parsed.event_id.slice(0, 200), parsed.type.slice(0, 100), input.now])).rows[0];

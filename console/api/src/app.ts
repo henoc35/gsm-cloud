@@ -21,6 +21,7 @@ import { registerLicences } from './routes/licences.js';
 import { registerWebhooks } from './routes/webhooks.js';
 import { loadSession } from './services/auth.js';
 import { OutboxMailer, smtpMailer, type Mailer } from './services/mail.js';
+import { t } from './lib/i18n.js';
 
 export interface BuildOptions {
   cfg?: Partial<Config>;
@@ -53,7 +54,7 @@ function limiter(max: number, windowMs: number) {
 }
 
 const FASTIFY_ERRORS: Record<number, string> = {
-  400: 'Requête invalide', 404: 'Introuvable', 405: 'Méthode non autorisée', 413: 'Requête trop volumineuse', 415: 'Type de contenu non pris en charge', 429: 'Trop de requêtes',
+  400: t('Invalid request'), 404: t('Not found'), 405: t('Method not allowed'), 413: t('Request too large'), 415: t('Unsupported content type'), 429: t('Too many requests'),
 };
 
 export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyInstance; ctx: Ctx }> {
@@ -81,13 +82,13 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message, code: err.code, ...(err.details ? { details: err.details } : {}) });
     if (err instanceof ZodError) {
-      return reply.code(422).send({ error: 'Données invalides', code: 'validation_failed', details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
+      return reply.code(422).send({ error: t('Invalid data'), code: 'validation_failed', details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
     }
     const status = (err as any).statusCode;
-    if (status && status < 500) return reply.code(status).send({ error: FASTIFY_ERRORS[status] ?? 'Requête refusée', code: status === 413 ? 'payload_too_large' : 'bad_request' });
+    if (status && status < 500) return reply.code(status).send({ error: FASTIFY_ERRORS[status] ?? t('Request refused'), code: status === 413 ? 'payload_too_large' : 'bad_request' });
     // The message of an unexpected error may quote data: only its class is logged.
     req.log.error({ err: { type: (err as Error)?.name } }, 'internal error');
-    return reply.code(500).send({ error: 'Erreur interne', code: 'internal_error' });
+    return reply.code(500).send({ error: t('Internal error'), code: 'internal_error' });
   });
 
   const authLimit = limiter(60, 60_000);
@@ -96,7 +97,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
     const path = req.url.split('?')[0];
     if (!path.startsWith('/api/')) return;
     const ip = req.ip ?? 'unknown';
-    if (!apiLimit(ip) || (path.startsWith('/api/auth/') && !authLimit(ip))) throw new HttpError(429, 'Trop de requêtes : réessayez dans une minute', 'rate_limited');
+    if (!apiLimit(ip) || (path.startsWith('/api/auth/') && !authLimit(ip))) throw new HttpError(429, t('Too many requests: try again in a minute'), 'rate_limited');
     if (path.startsWith('/api/webhooks/') || path.startsWith('/api/ingest/') || path === '/api/health') return;
     const token = req.cookies?.[SESSION_COOKIE];
     if (token) {
@@ -105,7 +106,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
     }
     if (!SAFE_METHODS.has(req.method) && req.sess && !NO_CSRF.some((r) => r.test(path))) {
       const h = req.headers['x-csrf'];
-      if (typeof h !== 'string' || !safeEqual(h, req.sess.csrf)) throw new HttpError(403, 'Jeton anti-CSRF manquant ou invalide : rechargez la page', 'csrf_failed');
+      if (typeof h !== 'string' || !safeEqual(h, req.sess.csrf)) throw new HttpError(403, t('Missing or invalid CSRF token: reload the page'), 'csrf_failed');
     }
   });
 
@@ -138,9 +139,9 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
   }
   app.setNotFoundHandler((req, reply) => {
     const path = req.url.split('?')[0];
-    if (path.startsWith('/api/') || req.method !== 'GET' || !existsSync(join(cfg.webDist, 'index.html'))) return reply.code(404).send({ error: 'Introuvable', code: 'not_found' });
+    if (path.startsWith('/api/') || req.method !== 'GET' || !existsSync(join(cfg.webDist, 'index.html'))) return reply.code(404).send({ error: t('Not found'), code: 'not_found' });
     // A missing asset is a 404, never the HTML page (avoids MIME errors after a deploy).
-    if (path.startsWith('/assets/') || /\.[a-z0-9]{2,5}$/i.test(path)) return reply.code(404).send({ error: 'Introuvable', code: 'not_found' });
+    if (path.startsWith('/assets/') || /\.[a-z0-9]{2,5}$/i.test(path)) return reply.code(404).send({ error: t('Not found'), code: 'not_found' });
     return reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').sendFile('index.html');
   });
 

@@ -1,6 +1,7 @@
 import type { Queryable } from '../db/index.js';
 import { audit, type AuditActor } from '../lib/audit.js';
 import { setCustomerReadOnly } from './panels.js';
+import { t } from '../lib/i18n.js';
 
 export async function addEvent(q: Queryable, customerId: number, kind: string, message: string, details: Record<string, unknown> = {}, visible = false, at?: Date) {
   await q.query(`INSERT INTO customer_events (customer_id, kind, message, details, visible_to_customer, created_at) VALUES ($1,$2,$3,$4,$5,COALESCE($6, now()))`,
@@ -13,7 +14,7 @@ export async function suspendCustomer(q: Queryable, customerId: number, reason: 
     WHERE id=$1 AND status NOT IN ('suspended','closed') RETURNING id, email`, [customerId, reason, now, byDunning])).rows[0];
   if (!c) return false;
   await setCustomerReadOnly(q, customerId, true);
-  await addEvent(q, customerId, 'suspended', byDunning ? 'Compte suspendu pour impayé : panneau en lecture seule, les sites restent en ligne' : 'Compte suspendu : panneau en lecture seule, les sites restent en ligne', { reason }, true, now);
+  await addEvent(q, customerId, 'suspended', byDunning ? t('Account suspended for non-payment: panel read-only, sites stay online') : t('Account suspended: panel read-only, sites stay online'), { reason }, true, now);
   await audit(q, actor, 'customer.suspend', `customer:${customerId}`, { reason, by_dunning: byDunning });
   return true;
 }
@@ -32,7 +33,7 @@ export async function unsuspendCustomer(q: Queryable, customerId: number, actor:
     WHERE id=$1 AND status='suspended' RETURNING id`, [customerId, status])).rows[0];
   if (!c) return false;
   await setCustomerReadOnly(q, customerId, false);
-  await addEvent(q, customerId, 'unsuspended', 'Suspension levée : le panneau est de nouveau modifiable', {}, true, now);
+  await addEvent(q, customerId, 'unsuspended', t('Suspension lifted: the panel can be changed again'), {}, true, now);
   await audit(q, actor, 'customer.unsuspend', `customer:${customerId}`, { status });
   return true;
 }
