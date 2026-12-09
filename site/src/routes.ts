@@ -12,7 +12,7 @@ export type PageId =
   | 'privacy'
   | 'notFound';
 
-/** Chemins publics de chaque page, par langue (toujours avec la barre finale). */
+/** Public paths of each page, per language (always with the trailing slash). */
 export const paths: Record<Exclude<PageId, 'notFound'>, Record<Lang, string>> = {
   home: { fr: '/', en: '/en/' },
   features: { fr: '/fonctionnalites/', en: '/en/features/' },
@@ -29,7 +29,7 @@ export function pathFor(page: PageId, lang: Lang): string {
   return paths[page][lang];
 }
 
-/** Pages listées dans le sitemap (les pages légales y figurent une fois complétées). */
+/** Pages listed in the sitemap (legal pages are added once completed). */
 export const indexedPages: Exclude<PageId, 'notFound'>[] = [
   'home',
   'features',

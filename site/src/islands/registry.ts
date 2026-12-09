@@ -3,8 +3,8 @@ import { CopyCommand } from '../components/CopyCommand';
 import { PriceCalculator } from '../components/PriceCalculator';
 
 /**
- * Îlots interactifs. Tout le reste du site est du HTML statique sans JavaScript :
- * React n'est téléchargé que sur les pages qui contiennent un îlot.
+ * Interactive islands. The rest of the site is static HTML without JavaScript:
+ * React is only downloaded on pages that hold an island.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const islands: Record<string, ComponentType<any>> = {

@@ -3,7 +3,7 @@
 @import '@fontsource-variable/azeret-mono/wght.css';
 @import 'tailwindcss';
 
-/* Navirack — charte « Wax de Treichville », mêmes jetons que le panneau (gsm-server, apps/web/src/index.css). */
+/* Navirack: "Wax de Treichville" palette, same tokens as the panel (gsm-server, apps/web/src/index.css). */
 
 @theme {
   --font-sans: "Gantari Variable", "Gantari", ui-sans-serif, system-ui, sans-serif;
@@ -12,7 +12,7 @@
 
   --radius-sm: 6px;   /* badges */
   --radius-md: 10px;  /* boutons, champs */
-  --radius-lg: 10px;  /* entrées de menu */
+  --radius-lg: 10px;  /* menu items */
   --radius-xl: 14px;  /* cartes, panneaux */
 
   --color-stone-50: #F6F7FB;
@@ -76,19 +76,19 @@
   --color-sky-950: #0A2249;
 
 
-  /* Coque : menu latéral et barre du haut (le 30 %). */
+  /* Shell: side menu and top bar (the 30%). */
   --color-shell: #252C6B;
   --color-shell-ink: #FFFFFF;
   --color-shell-muted: #B9BEE6;
   --color-shell-line: rgb(255 255 255 / 0.12);
 
-  --color-line-strong: #767DA4;  /* bordure des champs : 3:1 sur blanc et sur coton */
+  --color-line-strong: #767DA4;  /* field border: 3:1 on white and on cotton */
   --color-focus: #1A1D45;
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
-  --shadow-pop: 0 8px 24px rgb(26 29 69 / 0.16);  /* ce qui flotte : menus, fenêtres. Les cartes n'ont pas d'ombre. */
+  --shadow-pop: 0 8px 24px rgb(26 29 69 / 0.16);  /* what floats: menus, dialogs. Cards have no shadow. */
 
-  /* Site : brand = échelle indigo (aplats sombres, icônes), autour de l'indigo wax #252C6B (700). */
+  /* Site: brand = indigo scale (dark fills, icons), around the wax indigo #252C6B (700). */
   --color-brand-50: #EEF0FA;
   --color-brand-100: #D9DCF2;
   --color-brand-200: #B9BEE6;
@@ -101,7 +101,7 @@
   --color-brand-900: #181D49;
   --color-brand-950: #12153A;
 
-  /* Safran : l'action (10 %). accent-text = safran lisible en texte sur fond clair. */
+  /* Saffron: the action (10%). accent-text = saffron readable as text on a light background. */
   --color-accent: #F4A300;
   --color-accent-hover: #FFB52E;
   --color-on-accent: #1A1D45;
@@ -167,7 +167,7 @@
 @utility eyebrow {
   @apply text-sm font-semibold;
 }
-/* Quadrillage discret des zones sombres (pur CSS, aucune image). */
+/* Subtle grid on dark areas (pure CSS, no image). */
 @utility grid-lines {
   background-image:
     linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),

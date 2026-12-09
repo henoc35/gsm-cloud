@@ -35,7 +35,7 @@ export function signCommand(l: Licence, raw?: any) {
     '# Sur la machine hors ligne qui détient la clé privée (jamais sur la console) :',
     'export GSM_LICENCE_KEY_PASSPHRASE   # si la clé est chiffrée',
     `node tools/gsm-licence.mjs sign --key "$KID.private.pem" --kid "$KID" \\`,
-    `  --id ${sq(l.licence_id)} --licensee ${sq(l.licensee)} --edition ${l.edition || 'hebergeurs'} \\`,
+    `  --id ${sq(l.licence_id)} --licensee ${sq(l.licensee)} --edition ${l.edition || 'hosting'} \\`,
     `  --max-servers ${l.max_servers} ${exp} --features ${sq(l.features.join(','))} \\`,
     `  --out ${sq(`${l.licence_id}.licence.json`)}`,
   ].join('\n');

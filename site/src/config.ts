@@ -1,27 +1,27 @@
 /**
- * Configuration centrale du site vitrine.
- * Le nom du produit et le domaine ne sont pas encore arrêtés :
- * c'est le SEUL endroit à modifier (le build régénère pages, sitemap, robots et balises Open Graph).
+ * Central configuration of the marketing site.
+ * The product name and domain are not final yet:
+ * this is the ONLY place to change (the build regenerates pages, sitemap, robots and Open Graph tags).
  */
 export const config = {
-  /** Nom affiché partout (en-tête, titres, textes). */
+  /** Name shown everywhere (header, titles, texts). */
   productName: 'Navirack',
-  /** Domaine du site vitrine, sans protocole. */
+  /** Domain of the marketing site, without protocol. */
   domain: 'example.io',
-  /** Adresse du panneau Navirack Cloud (connexion / inscription). */
+  /** Address of the Navirack Cloud panel (sign in / sign up). */
   appUrl: 'https://app.example.io',
-  /** Dépôt de l'édition auto-hébergée (libre et open source). */
+  /** Repository of the self-hosted edition (free and open source). */
   repoUrl: 'https://github.com/henoc35/gsm-server',
-  /** Adresse de contact (À REMPLACER). Utilisée aussi par le formulaire « Hébergeurs » si contactEndpoint est vide. */
+  /** Contact address (TO REPLACE). Also used by the hosting providers form when contactEndpoint is empty. */
   contactEmail: 'contact@example.io',
   /**
-   * Adresse (URL) qui reçoit en POST le formulaire de la page « Hébergeurs ».
-   * Vide : le formulaire ouvre le logiciel de messagerie du visiteur (lien mailto: vers contactEmail).
-   * Renseignée : envoi en application/x-www-form-urlencoded ; le serveur doit autoriser l'origine du site (CORS)
-   * et ignorer les envois dont le champ piège « website » est rempli.
+   * URL that receives the hosting providers form by POST.
+   * Empty: the form opens the visitor's mail client (mailto: link to contactEmail).
+   * Set: sent as application/x-www-form-urlencoded; the server must allow the site's origin (CORS)
+   * and ignore submissions whose "website" honeypot field is filled.
    */
   contactEndpoint: '' as string,
-  /** Tarifs de l'édition Cloud, en dollars US, hors taxes. */
+  /** Cloud edition prices, in US dollars, excluding taxes. */
   pricing: {
     currency: 'USD',
     basePrice: 10,
@@ -35,7 +35,7 @@ export const signupUrl = `${config.appUrl}/signup`;
 export const loginUrl = `${config.appUrl}/login`;
 export const installCommand = `curl -fsSL https://${config.domain}/install.sh | sudo sh`;
 
-/** Prix mensuel de l'édition Cloud pour n serveurs (n >= 1). */
+/** Monthly price of the Cloud edition for n servers (n >= 1). */
 export function cloudMonthlyPrice(servers: number): number {
   const { basePrice, includedServers, extraServerPrice } = config.pricing;
   const extra = Math.max(0, servers - includedServers);

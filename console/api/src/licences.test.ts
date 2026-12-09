@@ -28,9 +28,9 @@ describe('licences', () => {
     const r = await req(t, admin, 'POST', '/api/licences', { licensee: 'Yapi Hébergement SARL', customer_id: c.customer.id, max_servers: 3, months: 1 });
     expect(r.statusCode).toBe(201);
     const l = r.json();
-    expect(l).toMatchObject({ licence_id: 'L-2026-0001', status: 'pending', edition: 'hebergeurs', has_file: false, features: ['resellers', 'white-label', 'provisioning'] });
+    expect(l).toMatchObject({ licence_id: 'L-2026-0001', status: 'pending', edition: 'hosting', has_file: false, features: ['resellers', 'white-label', 'provisioning'] });
     expect(Object.keys(l.request.payload)).toEqual(['v', 'id', 'licensee', 'edition', 'max_servers', 'features', 'issued_at', 'expires_at']);
-    expect(l.request.payload).toMatchObject({ v: 1, id: 'L-2026-0001', licensee: 'Yapi Hébergement SARL', edition: 'hebergeurs', max_servers: 3 });
+    expect(l.request.payload).toMatchObject({ v: 1, id: 'L-2026-0001', licensee: 'Yapi Hébergement SARL', edition: 'hosting', max_servers: 3 });
     expect(l.request.payload.expires_at).toBe('2026-12-29T10:00:30.000Z');
     expect(l.request.sign_command).toContain(`--id L-2026-0001`);
     expect(l.request.sign_command).toContain(`--expires 2026-12-29T10:00:30.000Z`);

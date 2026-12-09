@@ -1,5 +1,5 @@
-// Formulaire « Hébergeurs » : validation accessible et envoi sans changer de page.
-// Script autonome (sans React), chargé par entry-client.ts uniquement si la page contient le formulaire.
+// Hosting providers form: accessible validation and sending without leaving the page.
+// Standalone script (no React), loaded by entry-client.ts only when the page holds the form.
 import type { ContactFormData } from './components/ContactForm';
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -16,7 +16,7 @@ function init(form: HTMLFormElement): void {
   const status = form.querySelector<HTMLElement>('[data-status]');
   const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
   const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
-  form.noValidate = true; // les messages ci-dessous remplacent les bulles natives
+  form.noValidate = true; // the messages below replace the native bubbles
 
   const errorOf = (el: Control): string => {
     if (el instanceof HTMLInputElement && el.type === 'checkbox') return el.required && !el.checked ? cfg.errors.consent : '';
@@ -43,13 +43,13 @@ function init(form: HTMLFormElement): void {
   };
 
   for (const el of fields) {
-    // Après une première erreur, le message se met à jour pendant la saisie.
+    // After a first error, the message updates while typing.
     el.addEventListener('input', () => el.hasAttribute('aria-invalid') && validate(el));
     el.addEventListener('change', () => el.hasAttribute('aria-invalid') && validate(el));
     el.addEventListener('blur', () => (el as HTMLInputElement).value && validate(el));
   }
 
-  /** Message d'état, avec en option l'adresse de contact en lien. */
+  /** Status message, optionally with the contact address as a link. */
   const say = (text: string, kind: 'info' | 'ok' | 'error', withEmail = false): void => {
     if (!status) return;
     status.replaceChildren(document.createTextNode(text));
@@ -88,7 +88,7 @@ function init(form: HTMLFormElement): void {
       invalid[0].focus();
       return;
     }
-    // Robot probable : on fait comme si l'envoi avait réussi, sans rien envoyer.
+    // Probably a bot: pretend the submission succeeded, without sending anything.
     if (honeypot && honeypot.value) {
       reset();
       say(cfg.success, 'ok');

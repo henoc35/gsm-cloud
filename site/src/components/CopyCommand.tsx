@@ -6,7 +6,7 @@ export interface CopyCommandProps {
   copied: string;
 }
 
-/** Îlot interactif : bloc de commande avec bouton « Copier ». */
+/** Interactive island: command block with a "Copy" button. */
 export function CopyCommand({ command, copy, copied }: CopyCommandProps) {
   const [done, setDone] = useState(false);
   const onCopy = async () => {
@@ -15,7 +15,7 @@ export function CopyCommand({ command, copy, copied }: CopyCommandProps) {
       setDone(true);
       setTimeout(() => setDone(false), 2000);
     } catch {
-      /* presse-papiers indisponible : la commande reste sélectionnable */
+      /* clipboard unavailable: the command stays selectable */
     }
   };
   return (

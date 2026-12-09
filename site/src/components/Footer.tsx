@@ -5,7 +5,7 @@ import { Logo } from './Logo';
 
 export function Footer() {
   const { t, lang } = useI18n();
-  const year = new Date().getFullYear(); // calculé au build (le pied de page n'est pas hydraté)
+  const year = new Date().getFullYear(); // computed at build time (the footer is not hydrated)
   const col = 'flex flex-col gap-2 text-sm';
   const a = 'text-stone-400 hover:text-white';
   return (

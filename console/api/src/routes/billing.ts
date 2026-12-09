@@ -29,7 +29,7 @@ export function registerBilling(app: FastifyInstance, ctx: Ctx) {
     currency: z.enum(CURRENCIES).default('USD'),
     interval: z.enum(['month', 'year']).default('month'),
     active: z.boolean().default(true),
-    edition: z.enum(['cloud', 'hebergeurs']).default('cloud'),
+    edition: z.enum(['cloud', 'hosting']).default('cloud'),
   });
 
   app.get('/api/plans', async (req) => {
