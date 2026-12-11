@@ -20,9 +20,10 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/console/api/package.json ./console/api/package.json
 COPY --from=build /app/console/api/dist ./console/api/dist
 COPY --from=build /app/console/web/dist ./console/web/dist
+COPY --chmod=755 console/api/start.sh ./console/api/start.sh
 USER node
 WORKDIR /app/console/api
 EXPOSE 3100
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD curl -fsS http://127.0.0.1:3100/api/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD curl -fsS http://127.0.0.1:3100/api/health || exit 1
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["node", "dist/server.js"]
+CMD ["./start.sh"]
