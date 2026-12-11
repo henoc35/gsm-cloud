@@ -1,5 +1,5 @@
-import { ArrowRight, TriangleAlert } from 'lucide-react';
-import { config, installCommand, signupUrl } from '../config';
+import { ArrowRight } from 'lucide-react';
+import { config, installCommand, signupUrl, uninstallCommand } from '../config';
 import { Island } from '../components/Island';
 import { PageHeader } from '../components/PageHeader';
 import { useI18n } from '../i18n/context';
@@ -13,9 +13,9 @@ export function SelfHosted() {
         <div className="mt-8 max-w-2xl">
           <p className="eyebrow mb-2 text-stone-400">{s.commandLabel}</p>
           <Island name="copy-command" props={{ command: installCommand, copy: s.copy, copied: s.copied }} />
-          <p className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
-            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            {s.commandWarning}
+          <p className="mt-3 text-sm text-stone-300">{s.updateHint}</p>
+          <p className="mt-1 text-sm text-stone-300">
+            {s.uninstallHint} <code className="font-mono text-stone-100">{uninstallCommand}</code>
           </p>
         </div>
       </PageHeader>
