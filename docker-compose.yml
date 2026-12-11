@@ -1,0 +1,87 @@
+# Navirack Cloud: console (API + web), its PostgreSQL database and the marketing site.
+#
+# Coolify (Docker Compose build pack, base directory "/", compose file "/docker-compose.yml"):
+#   - set the domains on the "console" (port 3100) and "site" (port 8080) services;
+#   - SERVICE_PASSWORD_POSTGRES and SERVICE_BASE64_64_APPKEY are generated once by Coolify and kept across
+#     deployments (never change APP_KEY: it encrypts the TOTP secrets);
+#   - set PUBLIC_URL, SMTP_URL, MAIL_FROM, CONSOLE_OWNER_EMAIL and SITE_DOMAIN in the environment variables.
+# Scaling out: run extra "console" replicas with JOBS=off; exactly one instance keeps JOBS=on.
+# Anywhere else: create a .env with the same variables, then "docker compose up -d --build".
+#
+# Data: the "console-db" volume (PostgreSQL). The schema is created and migrated when the console starts.
+services:
+  console:
+    build:
+      context: .
+      dockerfile: console/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3100
+      DATABASE_URL: postgresql://console:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/console
+      APP_KEY: ${SERVICE_BASE64_64_APPKEY}
+      PUBLIC_URL: ${PUBLIC_URL:?PUBLIC_URL is required (https://console.example.com)}
+      SMTP_URL: ${SMTP_URL:?SMTP_URL is required}
+      MAIL_FROM: ${MAIL_FROM:-Navirack Cloud <console@localhost>}
+      LICENCE_PUBLIC_KEYS: ${LICENCE_PUBLIC_KEYS:-}
+      CONSOLE_OWNER_EMAIL: ${CONSOLE_OWNER_EMAIL:-}
+      CONSOLE_OWNER_NAME: ${CONSOLE_OWNER_NAME:-}
+      TRUST_PROXY: ${TRUST_PROXY:-loopback,linklocal,uniquelocal}
+      JOBS: ${JOBS:-on}
+      POLAR_ACCESS_TOKEN: ${POLAR_ACCESS_TOKEN:-}
+      POLAR_WEBHOOK_SECRET: ${POLAR_WEBHOOK_SECRET:-}
+      POLAR_PRODUCT_ID: ${POLAR_PRODUCT_ID:-}
+      POLAR_SERVER: ${POLAR_SERVER:-production}
+      PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      PADDLE_PRODUCT_ID: ${PADDLE_PRODUCT_ID:-}
+      PADDLE_ENV: ${PADDLE_ENV:-production}
+      PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+      PAYSTACK_WEBHOOK_SECRET: ${PAYSTACK_WEBHOOK_SECRET:-}
+      CINETPAY_API_KEY: ${CINETPAY_API_KEY:-}
+      CINETPAY_SITE_ID: ${CINETPAY_SITE_ID:-}
+      CINETPAY_SECRET_KEY: ${CINETPAY_SECRET_KEY:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3100/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: console
+      POSTGRES_PASSWORD: ${SERVICE_PASSWORD_POSTGRES}
+      POSTGRES_DB: console
+    volumes:
+      - console-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U console -d console"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  site:
+    build:
+      context: .
+      dockerfile: site/Dockerfile
+      args:
+        SITE_DOMAIN: ${SITE_DOMAIN:-example.io}
+        SITE_APP_URL: ${SITE_APP_URL:-}
+        SITE_CONTACT_EMAIL: ${SITE_CONTACT_EMAIL:-}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  console-db:
