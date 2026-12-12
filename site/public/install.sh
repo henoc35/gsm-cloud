@@ -13,6 +13,8 @@
 #   NAVIRACK_REPO       source repository       (default: https://github.com/henoc35/gsm-server.git)
 #   NAVIRACK_REF        branch or tag            (default: main)
 #   NAVIRACK_SRC        local clone              (default: /opt/gsm-src)
+#   NAVIRACK_CLOUD_URL, NAVIRACK_CLOUD_TOKEN  link the panel to a Navirack Cloud account (command shown in the
+#                       customer area); also accepted on a server where Navirack is already installed
 #   NAVIRACK_GIT_TOKEN  read-only access token, needed while the repository is private. Stored for later updates
 #                       in /etc/navirack/git-credentials (root only), never in the clone's configuration.
 set -eu
@@ -40,6 +42,7 @@ main() {
   fetch_sources
 
   if [ -f "$GSM_HOME/stack.env" ] && command -v gsm >/dev/null 2>&1; then
+    link_cloud
     say "Navirack is already installed on this server: updating."
     exec gsm update
   fi
@@ -49,6 +52,21 @@ main() {
   fi
   say "Installing Navirack from $SRC ($(git -C "$SRC" rev-parse --short HEAD))…"
   exec sh "$SRC/deploy/install.sh" "$@"
+}
+
+# Command from the Navirack Cloud customer area on a server where Navirack is already installed: the link to the
+# Cloud account is written into the panel settings, then the update restarts the panel with it. A fresh install
+# does the same in deploy/install.sh.
+link_cloud() {
+  [ -n "${NAVIRACK_CLOUD_URL:-}${NAVIRACK_CLOUD_TOKEN:-}" ] || return 0
+  printf '%s' "${NAVIRACK_CLOUD_URL:-}" | grep -Eq '^https?://[A-Za-z0-9.-]+(:[0-9]+)?/?$' || die "invalid NAVIRACK_CLOUD_URL: $NAVIRACK_CLOUD_URL"
+  printf '%s' "${NAVIRACK_CLOUD_TOKEN:-}" | grep -Eq '^gsmp_[0-9]+_[A-Za-z0-9_-]{20,100}$' || die "invalid NAVIRACK_CLOUD_TOKEN: copy the command shown in your Navirack Cloud area again."
+  env_file="$GSM_HOME/gsm.env"
+  [ -f "$env_file" ] || die "$env_file not found: is Navirack installed in $GSM_HOME?"
+  sed -i '/^NAVIRACK_CLOUD_URL=/d; /^NAVIRACK_CLOUD_TOKEN=/d' "$env_file"
+  printf 'NAVIRACK_CLOUD_URL=%s\nNAVIRACK_CLOUD_TOKEN=%s\n' "${NAVIRACK_CLOUD_URL%/}" "$NAVIRACK_CLOUD_TOKEN" >> "$env_file"
+  chmod 600 "$env_file"
+  ok "Panel linked to Navirack Cloud ($NAVIRACK_CLOUD_URL)"
 }
 
 install_prerequisites() {
