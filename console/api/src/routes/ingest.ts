@@ -13,6 +13,8 @@ import { t } from '../lib/i18n.js';
 const pct = z.number().min(0).max(100).nullable().optional();
 const heartbeat = z.object({
   panel_version: z.string().trim().max(40),
+  // Public address of the panel, sent by installations connected from the customer portal.
+  panel_url: z.url({ protocol: /^https?$/ }).max(300).optional(),
   status: z.enum(['running', 'error']).default('running'),
   customer: z.object({ last_login_at: z.iso.datetime({ offset: true }).nullable().optional(), mfa_enabled: z.boolean().optional() }).optional(),
   licence: z.object({ id: z.string().max(80), servers_used: z.number().int().min(0).max(100_000) }).optional(),
@@ -60,8 +62,8 @@ export function registerIngest(app: FastifyInstance, ctx: Ctx) {
     const now = ctx.now();
     return db.tx(async (q) => {
       const status = panel.status === 'upgrading' && panel.target_version && b.panel_version !== panel.target_version ? 'upgrading' : b.status;
-      await q.query(`UPDATE panels SET version=$2, status=$3, last_seen_at=$4, target_version=CASE WHEN $2=target_version THEN NULL ELSE target_version END WHERE id=$1`,
-        [panel.id, b.panel_version, status, now]);
+      await q.query(`UPDATE panels SET version=$2, status=$3, last_seen_at=$4, target_version=CASE WHEN $2=target_version THEN NULL ELSE target_version END,
+          url=COALESCE($5, url) WHERE id=$1`, [panel.id, b.panel_version, status, now, b.panel_url?.replace(/\/+$/, '') ?? null]);
       const seen: string[] = [];
       for (const s of b.servers) {
         seen.push(s.id);

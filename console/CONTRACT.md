@@ -193,6 +193,34 @@ Alert = `{ id, level: "info"|"warning"|"critical", kind: "payment_failed"|"serve
 | POST | /api/alerts/:id/resolve | → Alert; 409 `already_resolved` |
 | GET | /api/health | `{ok, version, db, schema}` (no auth) |
 
+## Customer portal (self-service)
+Pages `/signup`, `/login` and `/app/*` serve the customer portal (`portal.html`); on `PORTAL_HOST` every page is the portal.
+Auth: cookie `nvc_session` (HttpOnly, SameSite=Lax, 14 days) and header `X-CSRF` echoing the `csrf` of the last
+`/api/portal/me` or `login/verify` answer. Staff sessions never open a portal route and portal sessions never open a staff
+route. No CSRF on `signup`, `login/start`, `login/verify`.
+
+PortalMe = `{ customer: {id, email, name, company, country, phone, status, created_at, suspend_reason},
+subscription: {id, status, plan: Plan, servers_billed, amount_cents, currency, current_period_start, current_period_end,
+cancel_at_period_end, next_amount_cents}|null, servers_count, open_invoices: {count, cents, currency}, csrf }`
+
+| Method | Path | |
+|---|---|---|
+| GET | /api/portal/plans | `{plans: Plan[] (active, cloud), trial_days, site_url}` (no auth) |
+| POST | /api/portal/signup | `{email, name, company?, country?, phone?, accept_terms: true}` → 202. New address: customer (`trialing`), trial subscription on the cloud plan (`trial_days`), welcome mail with a sign-in code. Existing address: an ordinary sign-in code, same answer. 429 after 5 sign-ups per IP and hour |
+| POST | /api/portal/login/start | `{email}` → 204 (code by e-mail, same limits as the staff code; closed accounts get nothing) |
+| POST | /api/portal/login/verify | `{email, code}` → PortalMe and the session cookie; 401 `invalid_code` |
+| GET | /api/portal/me · POST /api/portal/logout | PortalMe · 204 |
+| PATCH | /api/portal/profile | `{name?, company?, country?, phone?}` (strict) → PortalMe |
+| GET | /api/portal/servers | `{panels: [{id, label, url, version, status, region, read_only, last_seen_at, created_at, servers_count}], servers: Server[] (without customer)}` |
+| POST | /api/portal/panels | `{label, url?}` → 201 `{panel, token, install_command, console_url}` (token shown once); 409 `panel_limit` (20), `account_suspended` |
+| POST | /api/portal/panels/:id/token | → `{token, install_command, console_url}` (rotation) |
+| DELETE | /api/portal/panels/:id | 204 while the installation never connected; 409 `panel_connected` afterwards |
+| GET | /api/portal/invoices · /api/portal/invoices/:id/pdf | own invoices (not drafts), at most 100 · PDF |
+| GET | /api/portal/invoices/:id/providers | `{providers: [...]}` enabled, configured and accepting the currency |
+| POST | /api/portal/invoices/:id/pay | `{provider}` → `{url, provider}` checkout link; 409 `invalid_status`, 422 `provider_disabled` |
+
+The heartbeat also accepts `panel_url` (public address of the panel), which fills the portal's installation address.
+
 ## Roles per route
 Reads (all GET routes except those below): every role. Writes:
 | Action | Roles |

@@ -11,7 +11,7 @@ const MONO = "'Azeret Mono', Consolas, 'Courier New', monospace";
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const links = (s: string) => esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)»]/g, (u) => `<a href="${u}" style="color:${C.accentText};text-decoration:underline;word-break:break-all">${u}</a>`);
 
-export function renderMailHtml(subject: string, text: string): string {
+export function renderMailHtml(subject: string, text: string, footer = t('Navirack Cloud: automatic message from the operations console.')): string {
   const blocks = text.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 16px">${p.split('\n').map((l) => {
     const code = /^(.*:\s*)(\d{6})$/.exec(l);
     return code
@@ -28,7 +28,7 @@ export function renderMailHtml(subject: string, text: string): string {
 <h1 style="margin:0 0 20px;font-family:${DISPLAY};font-size:22px;line-height:28px;font-weight:600;color:${C.ink}">${esc(subject)}</h1>
 ${blocks}
 </td></tr>
-<tr><td style="padding:16px 28px 24px;border-top:1px solid ${C.line};font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted}">${esc(t('Navirack Cloud: automatic message from the operations console.'))}</td></tr>
+<tr><td style="padding:16px 28px 24px;border-top:1px solid ${C.line};font-family:${FONT};font-size:13px;line-height:20px;color:${C.muted}">${esc(footer)}</td></tr>
 </table></td></tr></table>
 </body></html>`;
 }
