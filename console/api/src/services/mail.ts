@@ -4,7 +4,8 @@ import nodemailer from 'nodemailer';
 import { renderMailHtml } from './mail-html.js';
 import { t } from '../lib/i18n.js';
 
-export interface Mail { to: string; subject: string; text: string }
+/** `footer`: last line of the HTML part (customer mails do not come from the operations console). */
+export interface Mail { to: string; subject: string; text: string; footer?: string }
 export interface Mailer { send(m: Mail): Promise<void> }
 
 /** Tests: keeps the messages in memory. */
@@ -30,7 +31,7 @@ export class OutboxMailer implements Mailer {
 
 export function smtpMailer(url: string, from: string): Mailer {
   const transport = nodemailer.createTransport(url);
-  return { async send(m) { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: renderMailHtml(m.subject, m.text) }); } };
+  return { async send(m) { await transport.sendMail({ from, to: m.to, subject: m.subject, text: m.text, html: renderMailHtml(m.subject, m.text, m.footer) }); } };
 }
 
 export const templates = {
@@ -41,6 +42,16 @@ export const templates = {
   invite: (name: string, url: string, by: string) => ({
     subject: t('Invitation to the Navirack Cloud console'),
     text: t('Hello {name},\n\n{by} added you to the Navirack Cloud console team.\nSign in at {url} with this e-mail address: a code will be sent to you, then you will set up a second factor (authenticator app or passkey), which is mandatory.\n', { name, by, url }),
+  }),
+  portalLoginCode: (name: string, code: string) => ({
+    subject: t('Your Navirack Cloud sign-in code: {code}', { code }),
+    text: t('Hello {name},\n\nYour Navirack Cloud sign-in code is: {code}\n\nIt is valid for 10 minutes. If you did not ask for this code, you can ignore this message.\n', { name, code }),
+    footer: t('Navirack Cloud: automatic message, please do not reply.'),
+  }),
+  portalWelcome: (name: string, code: string, url: string) => ({
+    subject: t('Welcome to Navirack Cloud: your code {code}', { code }),
+    text: t('Hello {name},\n\nThank you for signing up for Navirack Cloud. To confirm your e-mail address and open your account, enter this code: {code}\n\nIt is valid for 10 minutes. You can sign in again at any time at {url}.\n\nIf you did not sign up, ignore this message: nothing will be done without this code.\n', { name, code, url }),
+    footer: t('Navirack Cloud: automatic message, please do not reply.'),
   }),
   factorAdded: (name: string, what: string) => ({
     subject: t('New second factor on your Navirack Cloud console account'),

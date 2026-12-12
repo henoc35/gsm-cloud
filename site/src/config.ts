@@ -37,6 +37,7 @@ export const siteUrl = `https://${config.domain}`;
 export const signupUrl = `${config.appUrl}/signup`;
 export const loginUrl = `${config.appUrl}/login`;
 export const installCommand = `curl -fsSL https://${config.domain}/install.sh | sudo bash`;
+export const uninstallCommand = `curl -fsSL https://${config.domain}/uninstall.sh | sudo bash`;
 
 /** Monthly price of the Cloud edition for n servers (n >= 1). */
 export function cloudMonthlyPrice(servers: number): number {

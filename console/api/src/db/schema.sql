@@ -383,3 +383,43 @@ UPDATE plans SET edition='hosting' WHERE edition='hebergeurs';
 ALTER TABLE plans ADD CONSTRAINT plans_edition_check CHECK (edition IN ('cloud','hosting'));
 ALTER TABLE licences ALTER COLUMN edition SET DEFAULT 'hosting';
 UPDATE licences SET edition='hosting', request_json=replace(request_json, '"edition":"hebergeurs"', '"edition":"hosting"') WHERE edition='hebergeurs';
+-- ---------------------------------------------------------------- schema 3: customer sign-up and customer portal
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS signup_ip TEXT;
+ALTER TABLE panels ADD COLUMN IF NOT EXISTS label TEXT;
+
+-- Customer sign-in: one-time code by e-mail, then a portal session (cookie nvc_session).
+CREATE TABLE IF NOT EXISTS customer_login_codes (
+  id          SERIAL PRIMARY KEY,
+  customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  code_hash   TEXT NOT NULL,
+  attempts    INTEGER NOT NULL DEFAULT 0,
+  ip          TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  used_at     TIMESTAMPTZ
+);
+CREATE INDEX IF NOT EXISTS customer_login_codes_customer ON customer_login_codes (customer_id);
+
+CREATE TABLE IF NOT EXISTS customer_sessions (
+  token_hash   TEXT PRIMARY KEY,
+  customer_id  INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+  csrf         TEXT NOT NULL,
+  ip           TEXT,
+  user_agent   TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at   TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS customer_sessions_customer ON customer_sessions (customer_id);
+-- ---------------------------------------------------------------- schema 4: server load history (customer fleet view)
+-- One sample per server every 5 minutes at most, from the heartbeats; kept 7 days.
+CREATE TABLE IF NOT EXISTS server_samples (
+  server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+  at        TIMESTAMPTZ NOT NULL,
+  status    TEXT NOT NULL,
+  cpu_pct   REAL,
+  mem_pct   REAL,
+  disk_pct  REAL,
+  PRIMARY KEY (server_id, at)
+);
+CREATE INDEX IF NOT EXISTS server_samples_at ON server_samples (at)

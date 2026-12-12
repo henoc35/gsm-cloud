@@ -14,5 +14,6 @@ export default defineConfig(({ mode }) => ({
     port: 5180,
     proxy: mode === 'mock' ? undefined : { '/api': { target: process.env.CONSOLE_API ?? 'http://localhost:3100', changeOrigin: false } },
   },
-  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 400 },
+  // Two pages: the staff console (index.html) and the customer portal (portal.html, served for /signup, /login, /app/*).
+  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 400, rollupOptions: { input: { console: 'index.html', portal: 'portal.html' } } },
 }));
