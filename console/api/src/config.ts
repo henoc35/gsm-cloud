@@ -7,6 +7,10 @@ export interface Config {
   appKey: Buffer;
   /** Public origin of the console (WebAuthn relying party, links in e-mails). */
   publicUrl: string;
+  /** Origin of the marketing site, which serves install.sh (empty: derived from publicUrl without "console."). */
+  siteUrl: string;
+  /** Extra host name that serves only the customer portal on every path (e.g. app.example.com); optional. */
+  portalHost: string;
   cookieSecure: boolean;
   sessionTtlHours: number;
   smtpUrl?: string;
@@ -50,6 +54,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl: env.DATABASE_URL ?? 'pglite:./.data/console',
     appKey: createHash('sha256').update(key).digest(),
     publicUrl: (env.PUBLIC_URL ?? 'http://localhost:5180').replace(/\/+$/, ''),
+    siteUrl: (env.SITE_URL ?? '').replace(/\/+$/, ''),
+    portalHost: (env.PORTAL_HOST ?? '').trim().toLowerCase(),
     cookieSecure: env.COOKIE_SECURE ? env.COOKIE_SECURE !== 'false' : production,
     sessionTtlHours: Number(env.SESSION_TTL_HOURS ?? 12),
     smtpUrl: env.SMTP_URL,

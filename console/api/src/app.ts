@@ -18,8 +18,10 @@ import { SESSION_COOKIE } from './routes/guard.js';
 import { registerInfra } from './routes/infra.js';
 import { registerIngest } from './routes/ingest.js';
 import { registerLicences } from './routes/licences.js';
+import { registerPortal } from './routes/portal.js';
 import { registerWebhooks } from './routes/webhooks.js';
 import { loadSession } from './services/auth.js';
+import { loadPortalSession, PORTAL_COOKIE } from './services/portal-auth.js';
 import { OutboxMailer, smtpMailer, type Mailer } from './services/mail.js';
 import { t } from './lib/i18n.js';
 
@@ -37,8 +39,11 @@ export interface BuildOptions {
 z.config(z.locales.fr());
 
 /** Paths without a staff session: provider webhooks, panel ingestion, and the first sign-in steps. */
-const NO_CSRF = [/^\/api\/webhooks\//, /^\/api\/ingest\//, /^\/api\/auth\/login\/(start|verify)$/];
+const NO_CSRF = [/^\/api\/webhooks\//, /^\/api\/ingest\//, /^\/api\/auth\/login\/(start|verify)$/, /^\/api\/portal\/(signup|login\/start|login\/verify)$/];
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+/** Pages of the customer portal (served from portal.html); every other page is the staff console. */
+const PORTAL_PATHS = /^\/(signup|login|app)(\/|$)/;
+const hostOf = (req: { headers: Record<string, unknown> }) => String(req.headers.host ?? '').split(':')[0].toLowerCase();
 
 /** Small fixed-window limiter in memory (one process). Auth endpoints also have per-account limits in the database. */
 function limiter(max: number, windowMs: number) {
@@ -78,6 +83,8 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
   await app.register(cookie);
   app.decorateRequest('sess', null);
   app.decorateRequest('sessToken', null);
+  app.decorateRequest('portal', null);
+  app.decorateRequest('portalToken', null);
 
   app.setErrorHandler((err, req, reply) => {
     if (err instanceof HttpError) return reply.code(err.status).send({ error: err.message, code: err.code, ...(err.details ? { details: err.details } : {}) });
@@ -93,12 +100,29 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
 
   const authLimit = limiter(60, 60_000);
   const apiLimit = limiter(600, 60_000);
-  app.addHook('onRequest', async (req) => {
+  app.addHook('onRequest', async (req, reply) => {
     const path = req.url.split('?')[0];
-    if (!path.startsWith('/api/')) return;
+    if (!path.startsWith('/api/')) {
+      // On the portal host, the home page is the customer area (the console's index.html is never served there).
+      if (cfg.portalHost && hostOf(req) === cfg.portalHost && (path === '/' || path === '/index.html')) return reply.redirect('/app');
+      return;
+    }
     const ip = req.ip ?? 'unknown';
     if (!apiLimit(ip) || (path.startsWith('/api/auth/') && !authLimit(ip))) throw new HttpError(429, t('Too many requests: try again in a minute'), 'rate_limited');
     if (path.startsWith('/api/webhooks/') || path.startsWith('/api/ingest/') || path === '/api/health') return;
+    // Customer portal: its own session cookie and CSRF value; the staff session is never loaded there.
+    if (path.startsWith('/api/portal/')) {
+      if (!apiLimit(`portal:${ip}`) || (/^\/api\/portal\/(signup|login\/)/.test(path) && !authLimit(ip))) throw new HttpError(429, t('Too many requests: try again in a minute'), 'rate_limited');
+      const ptoken = req.cookies?.[PORTAL_COOKIE];
+      if (ptoken) { req.portalToken = ptoken; req.portal = await loadPortalSession(db, ptoken); }
+      if (!SAFE_METHODS.has(req.method) && req.portal && !NO_CSRF.some((r) => r.test(path))) {
+        const h = req.headers['x-csrf'];
+        if (typeof h !== 'string' || !safeEqual(h, req.portal.csrf)) throw new HttpError(403, t('Missing or invalid CSRF token: reload the page'), 'csrf_failed');
+      }
+      return;
+    }
+    // The portal host only serves the portal: staff routes are not reachable there.
+    if (cfg.portalHost && hostOf(req) === cfg.portalHost) throw new HttpError(404, t('Not found'), 'not_found');
     const token = req.cookies?.[SESSION_COOKIE];
     if (token) {
       req.sessToken = token;
@@ -127,6 +151,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
   registerInfra(app, ctx);
   registerLicences(app, ctx);
   registerIngest(app, ctx);
+  registerPortal(app, ctx);
   await registerWebhooks(app, ctx);
 
   // One process serves the API and the built web console (single-page app) when present.
@@ -142,7 +167,9 @@ export async function buildApp(opts: BuildOptions = {}): Promise<{ app: FastifyI
     if (path.startsWith('/api/') || req.method !== 'GET' || !existsSync(join(cfg.webDist, 'index.html'))) return reply.code(404).send({ error: t('Not found'), code: 'not_found' });
     // A missing asset is a 404, never the HTML page (avoids MIME errors after a deploy).
     if (path.startsWith('/assets/') || /\.[a-z0-9]{2,5}$/i.test(path)) return reply.code(404).send({ error: t('Not found'), code: 'not_found' });
-    return reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').sendFile('index.html');
+    const portal = PORTAL_PATHS.test(path) || (!!cfg.portalHost && hostOf(req) === cfg.portalHost);
+    const page = portal && existsSync(join(cfg.webDist, 'portal.html')) ? 'portal.html' : 'index.html';
+    return reply.header('cache-control', 'no-cache').type('text/html; charset=utf-8').sendFile(page);
   });
 
   app.addHook('onClose', async () => { await db.close(); });

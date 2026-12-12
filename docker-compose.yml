@@ -29,6 +29,10 @@ services:
       LICENCE_PUBLIC_KEYS: ${LICENCE_PUBLIC_KEYS:-}
       CONSOLE_OWNER_EMAIL: ${CONSOLE_OWNER_EMAIL:-}
       CONSOLE_OWNER_NAME: ${CONSOLE_OWNER_NAME:-}
+      # Customer portal (/signup, /login, /app): marketing site serving install.sh (default: the console address
+      # without "console."), and an optional extra host that serves only the portal (e.g. app.example.com).
+      SITE_URL: ${SITE_URL:-}
+      PORTAL_HOST: ${PORTAL_HOST:-}
       TRUST_PROXY: ${TRUST_PROXY:-loopback,linklocal,uniquelocal}
       JOBS: ${JOBS:-on}
       POLAR_ACCESS_TOKEN: ${POLAR_ACCESS_TOKEN:-}
