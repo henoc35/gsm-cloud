@@ -3,10 +3,11 @@ import { Link, useLocation } from 'react-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowRight, CheckCircle2, Plus, RefreshCw, Server, Trash2 } from 'lucide-react';
 import { queryClient } from '../api';
-import { CopyButton, ErrorBox, Field, Loading, Meter, Modal, Status, useToast } from '../components/ui';
+import { CopyButton, ErrorBox, Field, Loading, Modal, Status, useToast } from '../components/ui';
 import { COUNTRY, fmtDate, money } from '../format';
 import { CodeInput } from '../pages/Login';
 import { t } from '../i18n';
+import { Fleet } from './fleet';
 import { papi, pget, ppost, type NewPanel, type PortalInvoice, type PortalMe, type PortalPanel, type PortalPlan, type PortalServer } from './api';
 
 const COUNTRIES = ['CI', 'SN', 'CM', 'BJ', 'BF', 'TG', 'ML', 'NE', 'GN', 'GA', 'CG', 'CD', 'MA', 'TN', 'DZ', 'MG', 'FR', 'BE', 'CH', 'CA', 'US', 'GB', 'DE', 'NG', 'GH', 'KE'];
@@ -231,7 +232,7 @@ export function ServersPage({ me }: { me: PortalMe }) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-semibold">{t('Servers')}</h1>
+          <h1 className="font-display text-2xl font-semibold">{t('Server fleet')}</h1>
           {plan && <p className="text-sm text-stone-500">{priceLine(plan)}.</p>}
         </div>
         <button type="button" className="btn-primary" disabled={suspended} onClick={() => setAdding(true)}><Plus className="h-4 w-4" aria-hidden />{t('Connect a server')}</button>
@@ -239,12 +240,13 @@ export function ServersPage({ me }: { me: PortalMe }) {
 
       {q.isLoading ? <Loading /> : q.error ? <ErrorBox error={q.error} /> : (
         <>
+          <Fleet panels={q.data!.panels} />
           <Card title={t('Installations')}>
             {q.data!.panels.length === 0 ? <p className="text-sm text-stone-500">{t('No installation yet. Click "Connect a server" to get the install command.')}</p> : (
               <ul className="divide-y divide-stone-100">
                 {q.data!.panels.map((p) => (
                   <li key={p.id} className="flex flex-wrap items-center gap-3 py-2.5 text-sm">
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 basis-60">
                       <div className="font-medium">{p.label ?? t('Installation {id}', { id: p.id })}</div>
                       <div className="text-xs text-stone-500">
                         {p.url ? <a className="underline" href={p.url} target="_blank" rel="noreferrer">{p.url}</a> : t('Waiting for the first connection')}
@@ -265,23 +267,6 @@ export function ServersPage({ me }: { me: PortalMe }) {
               </ul>
             )}
           </Card>
-          {q.data!.servers.length > 0 && (
-            <Card title={t('Connected servers')}>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead><tr className="text-left text-xs text-stone-500"><th className="py-1.5 font-medium">{t('Name')}</th><th className="font-medium">IP</th><th className="font-medium">{t('Status')}</th><th className="font-medium">{t('Sites')}</th><th className="w-40 font-medium">CPU</th><th className="w-40 font-medium">{t('Disk')}</th></tr></thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {q.data!.servers.map((s) => (
-                      <tr key={s.id}>
-                        <td className="py-2 font-medium">{s.name}</td><td className="font-mono text-xs">{s.ip ?? '—'}</td><td><Status value={s.status} /></td><td>{s.sites_count}</td>
-                        <td className="pr-3"><Meter value={s.cpu_pct} label="CPU" /></td><td className="pr-3"><Meter value={s.disk_pct} label={t('Disk')} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          )}
         </>
       )}
 

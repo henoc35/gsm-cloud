@@ -410,4 +410,16 @@ CREATE TABLE IF NOT EXISTS customer_sessions (
   last_seen_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   expires_at   TIMESTAMPTZ NOT NULL
 );
-CREATE INDEX IF NOT EXISTS customer_sessions_customer ON customer_sessions (customer_id)
+CREATE INDEX IF NOT EXISTS customer_sessions_customer ON customer_sessions (customer_id);
+-- ---------------------------------------------------------------- schema 4: server load history (customer fleet view)
+-- One sample per server every 5 minutes at most, from the heartbeats; kept 7 days.
+CREATE TABLE IF NOT EXISTS server_samples (
+  server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+  at        TIMESTAMPTZ NOT NULL,
+  status    TEXT NOT NULL,
+  cpu_pct   REAL,
+  mem_pct   REAL,
+  disk_pct  REAL,
+  PRIMARY KEY (server_id, at)
+);
+CREATE INDEX IF NOT EXISTS server_samples_at ON server_samples (at)
