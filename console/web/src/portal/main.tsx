@@ -12,6 +12,7 @@ import { ApiError, queryClient } from '../api';
 import { Loading, ToastProvider } from '../components/ui';
 import { t } from '../i18n';
 import { pget, ppost, setPortalCsrf, type PortalMe } from './api';
+import { ServerPage } from './fleet';
 import { AccountPage, HomePage, InvoicesPage, LoginPage, ServersPage, SignupPage } from './pages';
 
 export function usePortalMe() {
@@ -140,6 +141,7 @@ function App() {
       <Route path="/login" element={<Navigate to={after} replace />} />
       <Route path="/app" element={<AppShell me={me}><HomePage me={me} /></AppShell>} />
       <Route path="/app/serveurs" element={<AppShell me={me}><ServersPage me={me} /></AppShell>} />
+      <Route path="/app/serveurs/:id" element={<AppShell me={me}><ServerPage /></AppShell>} />
       <Route path="/app/factures" element={<AppShell me={me}><InvoicesPage /></AppShell>} />
       <Route path="/app/compte" element={<AppShell me={me}><AccountPage me={me} /></AppShell>} />
       <Route path="*" element={<Navigate to="/app" replace />} />

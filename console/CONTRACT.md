@@ -211,7 +211,8 @@ cancel_at_period_end, next_amount_cents}|null, servers_count, open_invoices: {co
 | POST | /api/portal/login/verify | `{email, code}` → PortalMe and the session cookie; 401 `invalid_code` |
 | GET | /api/portal/me · POST /api/portal/logout | PortalMe · 204 |
 | PATCH | /api/portal/profile | `{name?, company?, country?, phone?}` (strict) → PortalMe |
-| GET | /api/portal/servers | `{panels: [{id, label, url, version, status, region, read_only, last_seen_at, created_at, servers_count}], servers: Server[] (without customer)}` |
+| GET | /api/portal/servers | `{panels: [{id, label, url, version, status, region, read_only, last_seen_at, created_at, servers_count}], servers: Server[] (without customer)}`. Query: `q` (name or IP), `status`, `panel_id`, `sort` (name, status, cpu_pct, mem_pct, disk_pct, sites_count, last_seen_at), `order` (asc, desc). Also `summary: {total, online, offline, provisioning, error, sites, hot}` over the whole fleet (hot = above 90 % CPU, memory or disk) |
+| GET | /api/portal/servers/:id | `{server, panel, history: [{at, status, cpu_pct, mem_pct, disk_pct}] (last 24 h, one sample per 5 min at most), billing: {included, monthly_cents, currency}}`; 404 for a server of another customer or removed |
 | POST | /api/portal/panels | `{label, url?}` → 201 `{panel, token, install_command, console_url}` (token shown once); 409 `panel_limit` (20), `account_suspended` |
 | POST | /api/portal/panels/:id/token | → `{token, install_command, console_url}` (rotation) |
 | DELETE | /api/portal/panels/:id | 204 while the installation never connected; 409 `panel_connected` afterwards |

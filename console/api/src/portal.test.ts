@@ -162,6 +162,42 @@ describe('customer servers', () => {
     expect((await preq(b, 'DELETE', `/api/portal/panels/${pa.id}`)).statusCode).toBe(404);
   });
 
+  it('filters the fleet, summarises it and shows one server with its history and billing share', async () => {
+    const p = await signup('parc@client.test');
+    const { token } = (await preq(p, 'POST', '/api/portal/panels', { label: 'Parc' })).json();
+    const fleet = (cpu: number) => ({
+      panel_version: '1.4.0',
+      servers: [
+        { id: 'a', name: 'web-abidjan', ip: '196.1.0.1', status: 'online', sites_count: 12, cpu_pct: cpu, mem_pct: 50, disk_pct: 40 },
+        { id: 'b', name: 'web-dakar', ip: '196.1.0.2', status: 'online', sites_count: 3, cpu_pct: 20, mem_pct: 30, disk_pct: 95 },
+        { id: 'c', name: 'db-abidjan', ip: '196.1.0.3', status: 'offline', sites_count: 0 },
+        { id: 'd', name: 'mail-1', status: 'online', sites_count: 1, cpu_pct: 5 },
+      ],
+    });
+    await heartbeat(t, token, fleet(30));
+    t.clock.advance(6 * 60_000);
+    await heartbeat(t, token, fleet(70));
+    t.clock.advance(60_000);
+    await heartbeat(t, token, fleet(80)); // less than 5 minutes after the previous sample: not kept
+    const all = (await preq(p, 'GET', '/api/portal/servers')).json();
+    expect(all.summary).toMatchObject({ total: 4, online: 3, offline: 1, sites: 16, hot: 1 });
+    expect(all.servers.map((s: any) => s.name)).toEqual(['db-abidjan', 'mail-1', 'web-abidjan', 'web-dakar']);
+    expect((await preq(p, 'GET', '/api/portal/servers?q=abidjan')).json().servers).toHaveLength(2);
+    expect((await preq(p, 'GET', '/api/portal/servers?status=offline')).json().servers.map((s: any) => s.name)).toEqual(['db-abidjan']);
+    expect((await preq(p, 'GET', '/api/portal/servers?sort=disk_pct&order=desc')).json().servers[0].name).toBe('web-dakar');
+    expect((await preq(p, 'GET', '/api/portal/servers?sort=password')).statusCode).toBe(422);
+
+    const id = all.servers.find((s: any) => s.name === 'web-abidjan').id;
+    const d = (await preq(p, 'GET', `/api/portal/servers/${id}`)).json();
+    expect(d).toMatchObject({ name: 'web-abidjan', ip: '196.1.0.1', sites_count: 12, cpu_pct: 80, panel: { label: 'Parc' }, billing: { included: true, monthly_cents: 0, currency: 'USD' } });
+    expect(d.history.map((h: any) => h.cpu_pct)).toEqual([30, 70]);
+    // The 4th server is beyond the 3 included in Cloud Standard.
+    const fourth = (await preq(p, 'GET', `/api/portal/servers/${all.servers.find((s: any) => s.name === 'mail-1').id}`)).json();
+    expect(fourth.billing).toMatchObject({ included: false, monthly_cents: 199 });
+    const other = await signup('autre-parc@client.test');
+    expect((await preq(other, 'GET', `/api/portal/servers/${id}`)).statusCode).toBe(404);
+  });
+
   it('refuses changes while suspended', async () => {
     const p = await signup('susp@client.test');
     await t.ctx.db.query(`UPDATE customers SET status='suspended' WHERE lower(email)='susp@client.test'`);

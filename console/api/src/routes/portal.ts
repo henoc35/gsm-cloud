@@ -182,13 +182,57 @@ export function registerPortal(app: FastifyInstance, ctx: Ctx) {
   const PANELS = `SELECT p.*, (SELECT count(*)::int FROM servers s WHERE s.panel_id=p.id AND s.removed_at IS NULL) AS servers_count FROM panels p`;
   const serverOut = (s: any) => { const { customer: _c, ...rest } = serverView(s); return rest; };
 
+  /**
+   * The customer's fleet: installations, servers (filters q, status, panel_id; sort), and a summary of the whole fleet.
+   * Without filters every active server is returned (at most 1000).
+   */
   app.get('/api/portal/servers', async (req) => {
     const cid = customerId(req);
-    const [panels, servers] = await Promise.all([
+    const f = z.object({
+      q: z.string().trim().max(100).optional(),
+      status: z.enum(['online', 'offline', 'provisioning', 'error']).optional(),
+      panel_id: z.coerce.number().int().positive().optional(),
+      sort: z.enum(['name', 'status', 'cpu_pct', 'mem_pct', 'disk_pct', 'sites_count', 'last_seen_at']).default('name'),
+      order: z.enum(['asc', 'desc']).default('asc'),
+    }).parse(req.query);
+    const where = ['s.customer_id=$1', 's.removed_at IS NULL'];
+    const vals: unknown[] = [cid];
+    if (f.q) { vals.push(`%${f.q}%`); where.push(`(s.name ILIKE $${vals.length} OR COALESCE(s.ip,'') ILIKE $${vals.length})`); }
+    if (f.status) { vals.push(f.status); where.push(`s.status=$${vals.length}`); }
+    if (f.panel_id) { vals.push(f.panel_id); where.push(`s.panel_id=$${vals.length}`); }
+    const order = `s.${f.sort} ${f.order === 'desc' ? 'DESC' : 'ASC'} NULLS LAST, s.id`;
+    const [panels, servers, summary] = await Promise.all([
       db.query(`${PANELS} WHERE p.customer_id=$1 ORDER BY p.id`, [cid]),
-      db.query(`${SERVER_SQL} WHERE s.customer_id=$1 AND s.removed_at IS NULL ORDER BY s.id`, [cid]),
+      db.query(`${SERVER_SQL} WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT 1000`, vals),
+      db.query(`SELECT count(*)::int AS total, count(*) FILTER (WHERE status='online')::int AS online, count(*) FILTER (WHERE status='offline')::int AS offline,
+          count(*) FILTER (WHERE status='provisioning')::int AS provisioning, count(*) FILTER (WHERE status='error')::int AS error,
+          COALESCE(sum(sites_count),0)::int AS sites, count(*) FILTER (WHERE disk_pct >= 90 OR cpu_pct >= 90 OR mem_pct >= 90)::int AS hot
+        FROM servers WHERE customer_id=$1 AND removed_at IS NULL`, [cid]),
     ]);
-    return { panels: panels.rows.map(panelOut), servers: servers.rows.map(serverOut) };
+    return { panels: panels.rows.map(panelOut), servers: servers.rows.map(serverOut), summary: summary.rows[0] };
+  });
+
+  /** One server of the fleet: identity, installation, last values, 24-hour load history and its share of the bill. */
+  app.get('/api/portal/servers/:id', async (req) => {
+    const cid = customerId(req);
+    const sid = idParam.parse(req.params).id;
+    const s = (await db.query(`${SERVER_SQL} WHERE s.id=$1 AND s.customer_id=$2`, [sid, cid])).rows[0];
+    if (!s) throw notFound(t('Server'));
+    const [panel, samples, rank, sub] = await Promise.all([
+      db.query(`${PANELS} WHERE p.id=$1`, [s.panel_id]),
+      db.query(`SELECT at, status, cpu_pct, mem_pct, disk_pct FROM server_samples WHERE server_id=$1 AND at > $2::timestamptz - interval '24 hours' ORDER BY at`, [sid, ctx.now()]),
+      // Billing order: the oldest active servers use the included places first.
+      db.query(`SELECT count(*)::int AS n FROM servers WHERE customer_id=$1 AND removed_at IS NULL AND (created_at < $2 OR (created_at = $2 AND id < $3))`, [cid, s.created_at, s.id]),
+      db.query(`SELECT p.included_servers, p.extra_server_cents, p.currency FROM subscriptions su JOIN plans p ON p.id=su.plan_id WHERE su.customer_id=$1 AND su.status <> 'canceled' ORDER BY su.id DESC LIMIT 1`, [cid]),
+    ]);
+    const plan = sub.rows[0];
+    const included = plan ? Number(rank.rows[0].n) < plan.included_servers : null;
+    return {
+      ...serverOut(s), created_at: s.created_at,
+      panel: panel.rows[0] ? panelOut(panel.rows[0]) : null,
+      history: samples.rows,
+      billing: plan ? { included, monthly_cents: s.removed_at || included ? 0 : plan.extra_server_cents, currency: plan.currency } : null,
+    };
   });
 
   async function ownPanel(cid: number, req: FastifyRequest) {

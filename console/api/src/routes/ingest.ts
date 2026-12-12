@@ -78,6 +78,10 @@ export function registerIngest(app: FastifyInstance, ctx: Ctx) {
           [panel.customer_id, panel.id, s.id, s.name, s.ip ?? null, s.region ?? panel.region, s.status, s.agent_version ?? null, b.panel_version, s.sites_count,
             s.cpu_pct ?? null, s.mem_pct ?? null, s.disk_pct ?? null, s.status === 'online' ? now : null])).rows[0];
         if (s.status === 'online') await resolveAlerts(q, 'server_offline', `server:${r.id}`, now);
+        // Load history for the customer's fleet view: at most one sample per server every 5 minutes.
+        await q.query(`INSERT INTO server_samples (server_id, at, status, cpu_pct, mem_pct, disk_pct)
+          SELECT $1,$2,$3,$4,$5,$6 WHERE NOT EXISTS (SELECT 1 FROM server_samples WHERE server_id=$1 AND at > $2::timestamptz - interval '5 minutes')
+          ON CONFLICT DO NOTHING`, [r.id, now, s.status, s.cpu_pct ?? null, s.mem_pct ?? null, s.disk_pct ?? null]);
       }
       // Servers the panel no longer reports were removed: no longer billed.
       await q.query(`UPDATE servers SET removed_at=$3 WHERE panel_id=$1 AND removed_at IS NULL AND NOT (external_id = ANY($2::text[]))`, [panel.id, seen, now]);
