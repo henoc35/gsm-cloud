@@ -602,4 +602,7 @@ export const fr: Record<string, string> = {
   "To change it, contact us.": "Pour la modifier, contactez-nous.",
   "Phone (optional)": "Téléphone (facultatif)",
   "Customer since {date}.": "Client depuis le {date}.",
+  "Expand the menu": "Déplier le menu",
+  "Collapse the menu": "Replier le menu",
+  "Menu": "Menu",
 };
